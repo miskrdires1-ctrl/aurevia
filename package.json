@@ -1,0 +1,25 @@
+{
+  "name": "aurevia",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AUREVIA — Premium Hotel & Restaurant Management Ecosystem",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev -w @aurevia/api",
+    "dev:web": "npm run dev -w @aurevia/web",
+    "build:api": "npm run build -w @aurevia/api",
+    "build:web": "npm run build -w @aurevia/web",
+    "test:api": "npm run test -w @aurevia/api",
+    "test:e2e:api": "npm run test:e2e -w @aurevia/api",
+    "db:migrate": "npm run prisma:migrate -w @aurevia/api",
+    "db:seed": "npm run prisma:seed -w @aurevia/api",
+    "db:dev": "npm run db:embedded -w @aurevia/api",
+    "android:build": "cd apps/android && ./gradlew assembleDebug"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

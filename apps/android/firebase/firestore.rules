@@ -1,0 +1,109 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // The user's staff profile doc carries hotelId, branchId, role, isActive.
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function activeProfile() {
+      return isSignedIn() && profile().isActive == true;
+    }
+
+    function isOwner() {
+      return activeProfile() && profile().role == 'SUPER_ADMIN';
+    }
+
+    function sameHotel() {
+      return activeProfile() && profile().hotelId == resource.data.hotelId;
+    }
+
+    function sameBranchOfIncoming() {
+      return activeProfile() && profile().branchId == request.resource.data.branchId;
+    }
+
+    function managerOrOwner() {
+      return activeProfile() && (profile().role == 'MANAGER' || profile().role == 'SUPER_ADMIN');
+    }
+
+    // Hotels: members may read their hotel; only the owner writes.
+    match /hotels/{hotelId} {
+      allow read: if activeProfile() && profile().hotelId == hotelId;
+      allow create, update: if isOwner() && request.resource.data.id == hotelId;
+      allow delete: if false;
+    }
+
+    // Branches: members read within their hotel; the owner manages them.
+    match /branches/{branchId} {
+      allow read: if sameHotel();
+      allow create, update: if isOwner() && request.resource.data.hotelId == profile().hotelId;
+      allow delete: if isOwner();
+    }
+
+    // Users: a user may read their own profile; managers/owner read and manage staff of their hotel.
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || (activeProfile() && sameHotel()));
+      allow create, update: if managerOrOwner() && profile().hotelId == request.resource.data.hotelId;
+      allow delete: if false; // staff are deactivated, never deleted
+    }
+
+    // Branch-scoped operational data.
+    match /tables/{id} {
+      allow read: if sameBranchOfIncoming() || (activeProfile() && profile().branchId == resource.data.branchId);
+      allow create, update: if managerOrOwner() && sameBranchOfIncoming();
+      allow delete: if managerOrOwner() && activeProfile() && profile().branchId == resource.data.branchId;
+    }
+
+    match /categories/{id} {
+      allow read: if activeProfile() && profile().branchId == resource.data.branchId;
+      allow write: if managerOrOwner() && sameBranchOfIncoming();
+    }
+
+    match /menuItems/{id} {
+      allow read: if activeProfile() && profile().branchId == resource.data.branchId;
+      // Chefs may toggle availability only; UI + repository enforce fields, rules enforce branch.
+      allow create, update: if activeProfile() && profile().branchId == request.resource.data.branchId &&
+        (managerOrOwner() || profile().role == 'CHEF');
+      allow delete: if managerOrOwner() && activeProfile() && profile().branchId == resource.data.branchId;
+    }
+
+    match /orders/{id} {
+      allow read: if activeProfile() && profile().branchId == resource.data.branchId;
+      allow create: if activeProfile() && profile().branchId == request.resource.data.branchId;
+      allow update: if activeProfile() && profile().branchId == resource.data.branchId;
+      // Closing/reopening is enforced by status transitions in the app; orders are never deleted.
+      allow delete: if false;
+    }
+
+    match /orderItems/{id} {
+      allow read: if activeProfile() && profile().branchId == resource.data.branchId;
+      allow create: if activeProfile() && profile().branchId == request.resource.data.branchId;
+      // Item state can only move forward or to CANCELLED; append-only otherwise.
+      allow update: if activeProfile() && profile().branchId == resource.data.branchId &&
+        (request.resource.data.status == 'CANCELLED' ||
+         (request.resource.data.status != resource.data.status &&
+          ['DRAFT','SENT','PREPARING','READY','SERVED','CANCELLED'].indexOf(request.resource.data.status) >
+          ['DRAFT','SENT','PREPARING','READY','SERVED','CANCELLED'].indexOf(resource.data.status)));
+      allow delete: if false;
+    }
+
+    match /payments/{id} {
+      allow read: if activeProfile() && profile().branchId == resource.data.branchId;
+      allow create: if activeProfile() && profile().branchId == request.resource.data.branchId &&
+        profile().role in ['RECEPTION', 'MANAGER', 'SUPER_ADMIN'];
+      allow update, delete: if false;
+    }
+
+    match /orderLogs/{id} {
+      allow read: if activeProfile() && profile().branchId == resource.data.branchId;
+      allow create: if activeProfile() && profile().branchId == request.resource.data.branchId;
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "accessToken": "test-access-token.redacted",
+ "refreshToken": "test-refresh-token.redacted",
+ "sessionId": "da3bea6e-9fea-46e6-86ee-a2f3907d0610",
+ "accessTokenExpiresIn": "15m",
+ "refreshTokenExpiresAt": "2027-01-17T18:40:21.167Z",
+ "user": {
+  "id": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+  "email": "owner@demo.aurevia.app",
+  "firstName": "Selam",
+  "lastName": "Bekele",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "isPlatformAdmin": false
+ }
+}

@@ -1,0 +1,24 @@
+[
+ {
+  "id": "c37011c5-444a-4d5b-bbc6-160bb8e466d6",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "branchName": "Bole Main",
+  "name": "Main Cashier",
+  "code": "MAIN",
+  "isActive": true,
+  "createdAt": "2026-12-17T22:22:01.067Z",
+  "updatedAt": "2026-12-17T22:22:01.067Z",
+  "openShift": null
+ },
+ {
+  "id": "f3ae8fcf-b3d7-49f8-85dc-d4c7c446653d",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "branchName": "Bole Main",
+  "name": "Terrace Till",
+  "code": "TER-1",
+  "isActive": false,
+  "createdAt": "2026-12-17T23:34:04.505Z",
+  "updatedAt": "2026-12-17T23:34:34.978Z",
+  "openShift": null
+ }
+]

@@ -1,0 +1,75 @@
+[
+ {
+  "id": "e42331c5-ea6c-4df2-80a8-a41f2121b9ec",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "orderId": "d0f6e276-7fc1-4e3c-838d-3f8baf1a0414",
+  "stationId": "755e0772-32fb-4565-8345-bdb728cb7d72",
+  "ticketNumber": "MAIN-000006",
+  "status": "QUEUED",
+  "priority": "NORMAL",
+  "notes": null,
+  "dueAt": "2026-12-18T18:56:10.367Z",
+  "createdAt": "2026-12-18T18:41:10.370Z",
+  "startedAt": null,
+  "readyAt": null,
+  "completedAt": null,
+  "station": {
+   "id": "755e0772-32fb-4565-8345-bdb728cb7d72",
+   "name": "Main Kitchen",
+   "code": "MAIN"
+  },
+  "order": {
+   "id": "d0f6e276-7fc1-4e3c-838d-3f8baf1a0414",
+   "orderNumber": "ORD-000006",
+   "type": "DINE_IN",
+   "source": "WAITER",
+   "status": "CONFIRMED",
+   "tableId": "30429feb-cc7b-4d81-9302-8da2f41b2e96",
+   "guestName": null,
+   "guestCount": 2,
+   "notes": null,
+   "createdAt": "2026-12-18T18:41:10.265Z",
+   "table": {
+    "id": "30429feb-cc7b-4d81-9302-8da2f41b2e96",
+    "name": "Table 2",
+    "code": "T02"
+   },
+   "waiter": {
+    "id": "33156ed8-49d7-4f31-b9b0-43d3908d4b7d",
+    "firstName": "Abel",
+    "lastName": "Tadesse"
+   }
+  },
+  "items": [
+   {
+    "id": "8b1cbd33-af6e-4fa4-9176-0849c8f367ec",
+    "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+    "ticketId": "e42331c5-ea6c-4df2-80a8-a41f2121b9ec",
+    "orderItemId": "a287be85-27f0-4edd-a3a3-3b017ebc74ec",
+    "nameSnapshot": "Chechebsa",
+    "quantity": 1,
+    "modifiersText": null,
+    "specialInstructions": null,
+    "status": "PENDING",
+    "createdAt": "2026-12-18T18:41:10.370Z",
+    "startedAt": null,
+    "readyAt": null
+   },
+   {
+    "id": "4f850033-fbe8-49e2-a130-674bbdb64550",
+    "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+    "ticketId": "e42331c5-ea6c-4df2-80a8-a41f2121b9ec",
+    "orderItemId": "54bef55f-cb3c-42ad-a8f5-15882c0f08b7",
+    "nameSnapshot": "Firfir",
+    "quantity": 2,
+    "modifiersText": "Hot",
+    "specialInstructions": "No onion",
+    "status": "PENDING",
+    "createdAt": "2026-12-18T18:41:10.370Z",
+    "startedAt": null,
+    "readyAt": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,62 @@
+{
+ "id": "22d8d87f-4e2e-44f9-869b-5fb9ecad446c",
+ "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+ "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+ "orderId": "d0f6e276-7fc1-4e3c-838d-3f8baf1a0414",
+ "shiftId": "e3a8ee81-188f-40f9-a959-96b950a9e822",
+ "providerId": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+ "methodKind": "CASH",
+ "status": "COMPLETED",
+ "amountMinor": 71300,
+ "currency": "ETB",
+ "amountTenderedMinor": 80000,
+ "changeMinor": 8700,
+ "reference": "PAY-000006",
+ "providerTransactionId": null,
+ "providerReference": null,
+ "idempotencyKey": "mobile-pay-1797619329684",
+ "verifiedAt": "2026-12-18T18:42:10.021Z",
+ "verifiedById": "6f541c3d-9b88-4dc3-9dab-52a748df2cba",
+ "verifiedSource": "cashier_confirmation",
+ "failureReason": null,
+ "refundedMinor": 0,
+ "metadata": null,
+ "createdById": "6f541c3d-9b88-4dc3-9dab-52a748df2cba",
+ "createdAt": "2026-12-18T18:42:10.023Z",
+ "updatedAt": "2026-12-18T18:42:10.042Z",
+ "order": {
+  "id": "d0f6e276-7fc1-4e3c-838d-3f8baf1a0414",
+  "orderNumber": "ORD-000006",
+  "status": "COMPLETED",
+  "totalMinor": 71300,
+  "paidMinor": 71300,
+  "refundedMinor": 0,
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "tableId": "30429feb-cc7b-4d81-9302-8da2f41b2e96",
+  "table": {
+   "id": "30429feb-cc7b-4d81-9302-8da2f41b2e96",
+   "name": "Table 2"
+  }
+ },
+ "provider": {
+  "id": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+  "code": "CASH",
+  "name": "Cash",
+  "kind": "MANUAL"
+ },
+ "createdBy": {
+  "id": "6f541c3d-9b88-4dc3-9dab-52a748df2cba",
+  "firstName": "Yonas",
+  "lastName": "Kebede"
+ },
+ "refunds": [],
+ "receipts": [
+  {
+   "id": "3590e166-9cee-46fe-88d9-de778abdabe9",
+   "receiptNumber": "RCP-000006",
+   "type": "PAYMENT",
+   "totalMinor": 71300,
+   "issuedAt": "2026-12-18T18:42:10.184Z"
+  }
+ ]
+}

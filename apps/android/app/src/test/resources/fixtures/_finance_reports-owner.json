@@ -1,0 +1,101 @@
+{
+ "range": {
+  "from": "2026-12-18",
+  "to": "2026-12-18",
+  "days": 1,
+  "branchId": null,
+  "branchName": null
+ },
+ "tenantName": "Aurevia Demo Hotel & Restaurant",
+ "currency": "ETB",
+ "sales": {
+  "ordersCompleted": 0,
+  "grossSalesMinor": 0,
+  "discountsMinor": 0,
+  "serviceChargesMinor": 0,
+  "taxesMinor": 0,
+  "totalBilledMinor": 0,
+  "refundsMinor": 0,
+  "netSalesMinor": 0
+ },
+ "collections": {
+  "paymentsMinor": 0,
+  "refundsPaidMinor": 0,
+  "netCollectedMinor": 0,
+  "byMethod": []
+ },
+ "outstanding": {
+  "outstandingMinor": 116150,
+  "billsCount": 1
+ },
+ "expenses": {
+  "expensesMinor": 0,
+  "unallocatedMinor": 0,
+  "byCategory": []
+ },
+ "profit": {
+  "netSalesMinor": 0,
+  "expensesMinor": 0,
+  "netProfitMinor": 0,
+  "marginBps": null
+ },
+ "reconciliation": {
+  "closedShifts": 0,
+  "overShortMinor": 0,
+  "shortShifts": 0,
+  "overShifts": 0
+ },
+ "byBranch": [
+  {
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "branchName": "Bole Main",
+   "ordersCompleted": 0,
+   "grossSalesMinor": 0,
+   "discountsMinor": 0,
+   "serviceChargesMinor": 0,
+   "taxesMinor": 0,
+   "totalBilledMinor": 0,
+   "refundsMinor": 0,
+   "paymentsMinor": 0,
+   "expensesMinor": 0,
+   "netSalesMinor": 0,
+   "netCollectedMinor": 0,
+   "netProfitMinor": 0
+  },
+  {
+   "branchId": "2f3e4ca8-9b74-4b18-9670-2b804ed44c99",
+   "branchName": "Kazanchis Branch",
+   "ordersCompleted": 0,
+   "grossSalesMinor": 0,
+   "discountsMinor": 0,
+   "serviceChargesMinor": 0,
+   "taxesMinor": 0,
+   "totalBilledMinor": 0,
+   "refundsMinor": 0,
+   "paymentsMinor": 0,
+   "expensesMinor": 0,
+   "netSalesMinor": 0,
+   "netCollectedMinor": 0,
+   "netProfitMinor": 0
+  }
+ ],
+ "daily": [],
+ "definitions": {
+  "attribution": "Dates are UTC calendar days (from 00:00:00.000Z to 23:59:59.999Z inclusive).",
+  "grossSalesMinor": "Sum of item subtotals (menu prices incl. modifiers, before discounts, service charge and tax) of orders marked COMPLETED in the range.",
+  "discountsMinor": "Sum of bill discounts granted on those completed orders.",
+  "serviceChargesMinor": "Sum of service charges billed on those completed orders.",
+  "taxesMinor": "Sum of tax billed on those completed orders (collected on behalf of the tax authority — not revenue).",
+  "totalBilledMinor": "grossSales + serviceCharges + taxes − discounts = sum of order totals of completed orders.",
+  "refundsMinor": "Sum of refunds PROCESSED in the range. A refund can belong to a sale completed in another period.",
+  "netSalesMinor": "grossSales − discounts + serviceCharges − refunds. Tax excluded. This is revenue, not profit.",
+  "paymentsMinor": "Sum of verified payments (completed, partially refunded or refunded) whose verification happened in the range.",
+  "netCollectedMinor": "payments − refunds: net money retained from collection activity in the range.",
+  "outstandingMinor": "Unpaid balance (total − paid) on non-cancelled bills created on or before the end of the range. Refunds do not create a new balance.",
+  "expensesMinor": "Sum of APPROVED expenses with expenseDate inside the range (voided expenses are excluded).",
+  "unallocatedExpensesMinor": "Approved expenses that are not assigned to a branch (included in tenant-wide totals only).",
+  "netProfitMinor": "netSales − approved expenses. It excludes taxes collected and is before cost of goods sold (inventory costing is a later phase). It is not the same as gross sales or cash collected.",
+  "marginBps": "netProfit / netSales in basis points (1% = 100 bps); null when there are no net sales.",
+  "overShortMinor": "Sum of cash variances (counted − expected) for shifts CLOSED in the range. Positive = over, negative = short."
+ }
+}

@@ -1,0 +1,226 @@
+[
+ {
+  "id": "2c2e51fd-bf83-481a-97e2-0b44c98693e0",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "token": "aAC71aGPM2a5hXLgB9foF178m61Ps3SP",
+  "targetType": "TABLE",
+  "tableId": "3280226e-4b0b-4c41-92b3-9894e104a341",
+  "roomId": null,
+  "label": "VIP Lounge 1",
+  "isActive": true,
+  "revokedAt": null,
+  "expiresAt": null,
+  "createdAt": "2026-12-17T21:32:28.239Z",
+  "updatedAt": "2026-12-17T21:32:28.239Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "table": {
+   "id": "3280226e-4b0b-4c41-92b3-9894e104a341",
+   "name": "VIP Lounge 1",
+   "code": "VIP1",
+   "status": "AVAILABLE"
+  },
+  "room": null,
+  "guestUrl": "http://localhost:3000/guest/aAC71aGPM2a5hXLgB9foF178m61Ps3SP",
+  "isRedeemable": true
+ },
+ {
+  "id": "3dca0407-3842-4f78-bd9f-41d2bd368236",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "token": "3IKpLxTU212dYrIHJg-8W2NpCITSG7Em",
+  "targetType": "TABLE",
+  "tableId": "86a1181c-c8ac-4ae2-aa82-783c4d4cba9a",
+  "roomId": null,
+  "label": "Table 7",
+  "isActive": true,
+  "revokedAt": null,
+  "expiresAt": null,
+  "createdAt": "2026-12-17T21:32:28.233Z",
+  "updatedAt": "2026-12-17T21:32:28.233Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "table": {
+   "id": "86a1181c-c8ac-4ae2-aa82-783c4d4cba9a",
+   "name": "Table 7",
+   "code": "T07",
+   "status": "AVAILABLE"
+  },
+  "room": null,
+  "guestUrl": "http://localhost:3000/guest/3IKpLxTU212dYrIHJg-8W2NpCITSG7Em",
+  "isRedeemable": true
+ },
+ {
+  "id": "23c319ab-1cbb-476a-b2bb-4f1870ea7dc7",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "token": "2JdcTG5xqoRVYbjcbJ21ZouNSvfvRM3f",
+  "targetType": "TABLE",
+  "tableId": "7598620b-b5b1-4345-8fed-0e1b4a73fe19",
+  "roomId": null,
+  "label": "Table 6",
+  "isActive": true,
+  "revokedAt": null,
+  "expiresAt": null,
+  "createdAt": "2026-12-17T21:32:28.227Z",
+  "updatedAt": "2026-12-17T21:32:28.227Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "table": {
+   "id": "7598620b-b5b1-4345-8fed-0e1b4a73fe19",
+   "name": "Table 6",
+   "code": "T06",
+   "status": "AVAILABLE"
+  },
+  "room": null,
+  "guestUrl": "http://localhost:3000/guest/2JdcTG5xqoRVYbjcbJ21ZouNSvfvRM3f",
+  "isRedeemable": true
+ },
+ {
+  "id": "a2968c3c-06ea-4dfb-99cd-d5265a4509bd",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "token": "9rSIqSpWb07i9LXRXW8_OIxvZRDY_Nco",
+  "targetType": "TABLE",
+  "tableId": "5e0cbbaa-533d-46d9-a4f2-b216d6a294a4",
+  "roomId": null,
+  "label": "Table 5",
+  "isActive": true,
+  "revokedAt": null,
+  "expiresAt": null,
+  "createdAt": "2026-12-17T21:32:28.218Z",
+  "updatedAt": "2026-12-17T21:32:28.218Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "table": {
+   "id": "5e0cbbaa-533d-46d9-a4f2-b216d6a294a4",
+   "name": "Table 5",
+   "code": "T05",
+   "status": "AVAILABLE"
+  },
+  "room": null,
+  "guestUrl": "http://localhost:3000/guest/9rSIqSpWb07i9LXRXW8_OIxvZRDY_Nco",
+  "isRedeemable": true
+ },
+ {
+  "id": "948c4acc-9585-49e4-934d-84582cbf6505",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "token": "R5-bGO8qcDzjT48R6QmEPVvyz6fqD0wS",
+  "targetType": "TABLE",
+  "tableId": "35199f12-52fe-43d3-84ea-fd95553580a6",
+  "roomId": null,
+  "label": "Table 4",
+  "isActive": true,
+  "revokedAt": null,
+  "expiresAt": null,
+  "createdAt": "2026-12-17T21:32:28.211Z",
+  "updatedAt": "2026-12-17T21:32:28.211Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "table": {
+   "id": "35199f12-52fe-43d3-84ea-fd95553580a6",
+   "name": "Table 4",
+   "code": "T04",
+   "status": "AVAILABLE"
+  },
+  "room": null,
+  "guestUrl": "http://localhost:3000/guest/R5-bGO8qcDzjT48R6QmEPVvyz6fqD0wS",
+  "isRedeemable": true
+ },
+ {
+  "id": "8a803cab-4daa-450e-a1cf-8be24de05c97",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "token": "INn6NB3847s0CtsZIwIhRnFu9VhK8xGn",
+  "targetType": "TABLE",
+  "tableId": "6d13e544-80d0-4a26-9c6a-fa538ca24639",
+  "roomId": null,
+  "label": "Table 3",
+  "isActive": true,
+  "revokedAt": null,
+  "expiresAt": null,
+  "createdAt": "2026-12-17T21:32:28.202Z",
+  "updatedAt": "2026-12-17T21:32:28.202Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "table": {
+   "id": "6d13e544-80d0-4a26-9c6a-fa538ca24639",
+   "name": "Table 3",
+   "code": "T03",
+   "status": "AVAILABLE"
+  },
+  "room": null,
+  "guestUrl": "http://localhost:3000/guest/INn6NB3847s0CtsZIwIhRnFu9VhK8xGn",
+  "isRedeemable": true
+ },
+ {
+  "id": "3e4afc6b-ed32-4e23-9a1b-a664be8dcaec",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "token": "VbJqwRwLJvFiKljvEupIkP0fQTa6pNQF",
+  "targetType": "TABLE",
+  "tableId": "30429feb-cc7b-4d81-9302-8da2f41b2e96",
+  "roomId": null,
+  "label": "Table 2",
+  "isActive": true,
+  "revokedAt": null,
+  "expiresAt": null,
+  "createdAt": "2026-12-17T21:32:28.186Z",
+  "updatedAt": "2026-12-17T21:32:28.186Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "table": {
+   "id": "30429feb-cc7b-4d81-9302-8da2f41b2e96",
+   "name": "Table 2",
+   "code": "T02",
+   "status": "AVAILABLE"
+  },
+  "room": null,
+  "guestUrl": "http://localhost:3000/guest/VbJqwRwLJvFiKljvEupIkP0fQTa6pNQF",
+  "isRedeemable": true
+ },
+ {
+  "id": "bb2184f1-1ebe-4219-8437-642b177c871f",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "token": "kvaQVOayS9nbdAM7li4ebz5iZS6lvfOC",
+  "targetType": "TABLE",
+  "tableId": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+  "roomId": null,
+  "label": "Table 1",
+  "isActive": true,
+  "revokedAt": null,
+  "expiresAt": null,
+  "createdAt": "2026-12-17T21:32:28.171Z",
+  "updatedAt": "2026-12-17T21:32:28.171Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "table": {
+   "id": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+   "name": "Table 1",
+   "code": "T01",
+   "status": "AVAILABLE"
+  },
+  "room": null,
+  "guestUrl": "http://localhost:3000/guest/kvaQVOayS9nbdAM7li4ebz5iZS6lvfOC",
+  "isRedeemable": true
+ }
+]

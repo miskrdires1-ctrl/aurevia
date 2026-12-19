@@ -1,0 +1,34 @@
+{
+ "total": 1,
+ "page": 1,
+ "pageSize": 20,
+ "rows": [
+  {
+   "id": "7bcaddb9-1682-41ff-87fd-c0035958ce0c",
+   "orderNumber": "ORD-000001",
+   "status": "COMPLETED",
+   "type": "DINE_IN",
+   "source": "GUEST_QR",
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "branchName": "Bole Main",
+   "tableId": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+   "tableName": "Table 1",
+   "guestName": "Meron Test",
+   "waiterName": null,
+   "currency": "ETB",
+   "subtotalMinor": 101000,
+   "discountMinor": 0,
+   "serviceChargeMinor": 0,
+   "taxMinor": 15150,
+   "totalMinor": 116150,
+   "paidMinor": 0,
+   "refundedMinor": 0,
+   "dueMinor": 116150,
+   "isSettled": false,
+   "itemCount": 1,
+   "paymentCount": 0,
+   "createdAt": "2026-12-17T21:40:48.510Z",
+   "updatedAt": "2026-12-17T21:47:24.248Z"
+  }
+ ]
+}

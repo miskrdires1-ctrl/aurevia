@@ -1,0 +1,96 @@
+{
+ "id": "e3a8ee81-188f-40f9-a959-96b950a9e822",
+ "status": "CLOSED",
+ "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+ "branchName": "Bole Main",
+ "registerId": "c37011c5-444a-4d5b-bbc6-160bb8e466d6",
+ "registerName": "Main Cashier",
+ "registerCode": "MAIN",
+ "cashierId": "6f541c3d-9b88-4dc3-9dab-52a748df2cba",
+ "cashierName": "Yonas Kebede",
+ "openingFloatMinor": 50000,
+ "expectedCashMinor": 121300,
+ "countedCashMinor": 35700,
+ "varianceMinor": -85600,
+ "cashPaymentsMinor": 71300,
+ "cashRefundsMinor": 0,
+ "nonCashExpectedMinor": 0,
+ "paymentsCount": 1,
+ "refundsCount": 0,
+ "methods": [
+  {
+   "methodKind": "CASH",
+   "label": "Cash",
+   "openingFloatMinor": 50000,
+   "paymentsMinor": 71300,
+   "refundsMinor": 0,
+   "expectedMinor": 121300,
+   "countedMinor": 35700,
+   "varianceMinor": -85600,
+   "paymentsCount": 1,
+   "refundsCount": 0
+  },
+  {
+   "methodKind": "TELEBIRR",
+   "label": "Telebirr",
+   "openingFloatMinor": 0,
+   "paymentsMinor": 0,
+   "refundsMinor": 0,
+   "expectedMinor": 0,
+   "countedMinor": null,
+   "varianceMinor": null,
+   "paymentsCount": 0,
+   "refundsCount": 0
+  },
+  {
+   "methodKind": "CBE_BIRR",
+   "label": "CBE Birr",
+   "openingFloatMinor": 0,
+   "paymentsMinor": 0,
+   "refundsMinor": 0,
+   "expectedMinor": 0,
+   "countedMinor": null,
+   "varianceMinor": null,
+   "paymentsCount": 0,
+   "refundsCount": 0
+  },
+  {
+   "methodKind": "BANK_TRANSFER",
+   "label": "Bank transfer",
+   "openingFloatMinor": 0,
+   "paymentsMinor": 0,
+   "refundsMinor": 0,
+   "expectedMinor": 0,
+   "countedMinor": null,
+   "varianceMinor": null,
+   "paymentsCount": 0,
+   "refundsCount": 0
+  },
+  {
+   "methodKind": "CARD",
+   "label": "Card",
+   "openingFloatMinor": 0,
+   "paymentsMinor": 0,
+   "refundsMinor": 0,
+   "expectedMinor": 0,
+   "countedMinor": null,
+   "varianceMinor": null,
+   "paymentsCount": 0,
+   "refundsCount": 0
+  }
+ ],
+ "reconciliationRecords": [
+  {
+   "id": "549e4eff-ae4a-4581-9952-09f43f207d90",
+   "methodKind": "CASH",
+   "expectedMinor": 121300,
+   "countedMinor": 35700,
+   "varianceMinor": -85600,
+   "notes": null,
+   "reconciledAt": "2026-12-18T18:42:10.622Z"
+  }
+ ],
+ "notes": "Mobile test close",
+ "openedAt": "2026-12-18T18:41:56.740Z",
+ "closedAt": "2026-12-18T18:42:10.622Z"
+}

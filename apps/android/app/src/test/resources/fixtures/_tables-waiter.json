@@ -1,0 +1,258 @@
+[
+ {
+  "id": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "outletId": null,
+  "name": "Table 1",
+  "code": "T01",
+  "capacity": 4,
+  "zone": "Main Hall",
+  "status": "AVAILABLE",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.063Z",
+  "updatedAt": "2026-12-17T21:47:24.272Z",
+  "deletedAt": null,
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "qrCodes": [
+   {
+    "id": "bb2184f1-1ebe-4219-8437-642b177c871f",
+    "token": "kvaQVOayS9nbdAM7li4ebz5iZS6lvfOC",
+    "label": "Table 1",
+    "isActive": true,
+    "revokedAt": null,
+    "expiresAt": null,
+    "createdAt": "2026-12-17T21:32:28.171Z"
+   }
+  ],
+  "waiterAssignments": [],
+  "orders": []
+ },
+ {
+  "id": "30429feb-cc7b-4d81-9302-8da2f41b2e96",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "outletId": null,
+  "name": "Table 2",
+  "code": "T02",
+  "capacity": 2,
+  "zone": "Main Hall",
+  "status": "AVAILABLE",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.082Z",
+  "updatedAt": "2026-12-17T23:30:00.412Z",
+  "deletedAt": null,
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "qrCodes": [
+   {
+    "id": "3e4afc6b-ed32-4e23-9a1b-a664be8dcaec",
+    "token": "VbJqwRwLJvFiKljvEupIkP0fQTa6pNQF",
+    "label": "Table 2",
+    "isActive": true,
+    "revokedAt": null,
+    "expiresAt": null,
+    "createdAt": "2026-12-17T21:32:28.186Z"
+   }
+  ],
+  "waiterAssignments": [],
+  "orders": []
+ },
+ {
+  "id": "6d13e544-80d0-4a26-9c6a-fa538ca24639",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "outletId": null,
+  "name": "Table 3",
+  "code": "T03",
+  "capacity": 4,
+  "zone": "Main Hall",
+  "status": "AVAILABLE",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.095Z",
+  "updatedAt": "2026-12-17T23:29:30.359Z",
+  "deletedAt": null,
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "qrCodes": [
+   {
+    "id": "8a803cab-4daa-450e-a1cf-8be24de05c97",
+    "token": "INn6NB3847s0CtsZIwIhRnFu9VhK8xGn",
+    "label": "Table 3",
+    "isActive": true,
+    "revokedAt": null,
+    "expiresAt": null,
+    "createdAt": "2026-12-17T21:32:28.202Z"
+   }
+  ],
+  "waiterAssignments": [],
+  "orders": []
+ },
+ {
+  "id": "35199f12-52fe-43d3-84ea-fd95553580a6",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "outletId": null,
+  "name": "Table 4",
+  "code": "T04",
+  "capacity": 6,
+  "zone": "Main Hall",
+  "status": "AVAILABLE",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.103Z",
+  "updatedAt": "2026-12-17T21:32:28.103Z",
+  "deletedAt": null,
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "qrCodes": [
+   {
+    "id": "948c4acc-9585-49e4-934d-84582cbf6505",
+    "token": "R5-bGO8qcDzjT48R6QmEPVvyz6fqD0wS",
+    "label": "Table 4",
+    "isActive": true,
+    "revokedAt": null,
+    "expiresAt": null,
+    "createdAt": "2026-12-17T21:32:28.211Z"
+   }
+  ],
+  "waiterAssignments": [],
+  "orders": []
+ },
+ {
+  "id": "5e0cbbaa-533d-46d9-a4f2-b216d6a294a4",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "outletId": null,
+  "name": "Table 5",
+  "code": "T05",
+  "capacity": 4,
+  "zone": "Main Hall",
+  "status": "AVAILABLE",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.113Z",
+  "updatedAt": "2026-12-17T21:32:28.113Z",
+  "deletedAt": null,
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "qrCodes": [
+   {
+    "id": "a2968c3c-06ea-4dfb-99cd-d5265a4509bd",
+    "token": "9rSIqSpWb07i9LXRXW8_OIxvZRDY_Nco",
+    "label": "Table 5",
+    "isActive": true,
+    "revokedAt": null,
+    "expiresAt": null,
+    "createdAt": "2026-12-17T21:32:28.218Z"
+   }
+  ],
+  "waiterAssignments": [],
+  "orders": []
+ },
+ {
+  "id": "7598620b-b5b1-4345-8fed-0e1b4a73fe19",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "outletId": null,
+  "name": "Table 6",
+  "code": "T06",
+  "capacity": 4,
+  "zone": "Terrace",
+  "status": "AVAILABLE",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.121Z",
+  "updatedAt": "2026-12-17T21:32:28.121Z",
+  "deletedAt": null,
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "qrCodes": [
+   {
+    "id": "23c319ab-1cbb-476a-b2bb-4f1870ea7dc7",
+    "token": "2JdcTG5xqoRVYbjcbJ21ZouNSvfvRM3f",
+    "label": "Table 6",
+    "isActive": true,
+    "revokedAt": null,
+    "expiresAt": null,
+    "createdAt": "2026-12-17T21:32:28.227Z"
+   }
+  ],
+  "waiterAssignments": [],
+  "orders": []
+ },
+ {
+  "id": "86a1181c-c8ac-4ae2-aa82-783c4d4cba9a",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "outletId": null,
+  "name": "Table 7",
+  "code": "T07",
+  "capacity": 6,
+  "zone": "Terrace",
+  "status": "AVAILABLE",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.131Z",
+  "updatedAt": "2026-12-17T21:32:28.131Z",
+  "deletedAt": null,
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "qrCodes": [
+   {
+    "id": "3dca0407-3842-4f78-bd9f-41d2bd368236",
+    "token": "3IKpLxTU212dYrIHJg-8W2NpCITSG7Em",
+    "label": "Table 7",
+    "isActive": true,
+    "revokedAt": null,
+    "expiresAt": null,
+    "createdAt": "2026-12-17T21:32:28.233Z"
+   }
+  ],
+  "waiterAssignments": [],
+  "orders": []
+ },
+ {
+  "id": "3280226e-4b0b-4c41-92b3-9894e104a341",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "outletId": null,
+  "name": "VIP Lounge 1",
+  "code": "VIP1",
+  "capacity": 10,
+  "zone": "VIP Lounge",
+  "status": "AVAILABLE",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.146Z",
+  "updatedAt": "2026-12-17T21:32:28.146Z",
+  "deletedAt": null,
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "qrCodes": [
+   {
+    "id": "2c2e51fd-bf83-481a-97e2-0b44c98693e0",
+    "token": "aAC71aGPM2a5hXLgB9foF178m61Ps3SP",
+    "label": "VIP Lounge 1",
+    "isActive": true,
+    "revokedAt": null,
+    "expiresAt": null,
+    "createdAt": "2026-12-17T21:32:28.239Z"
+   }
+  ],
+  "waiterAssignments": [],
+  "orders": []
+ }
+]

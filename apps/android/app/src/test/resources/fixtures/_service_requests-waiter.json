@@ -1,0 +1,86 @@
+{
+ "total": 3,
+ "page": 1,
+ "pageSize": 20,
+ "rows": [
+  {
+   "id": "f88a6157-4de2-4862-8ffb-583590f81832",
+   "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "tableId": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+   "roomId": null,
+   "orderId": null,
+   "qrCodeId": "bb2184f1-1ebe-4219-8437-642b177c871f",
+   "type": "FEEDBACK",
+   "status": "OPEN",
+   "message": "Lovely service and quick food.",
+   "rating": 4,
+   "guestLabel": "Table Table 1",
+   "handledById": null,
+   "createdAt": "2026-12-17T21:50:55.473Z",
+   "acknowledgedAt": null,
+   "resolvedAt": null,
+   "table": {
+    "id": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+    "name": "Table 1",
+    "code": "T01"
+   },
+   "order": null,
+   "handledBy": null
+  },
+  {
+   "id": "c04b1e94-43b5-4af3-973f-76acd01bdcdd",
+   "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "tableId": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+   "roomId": null,
+   "orderId": null,
+   "qrCodeId": "bb2184f1-1ebe-4219-8437-642b177c871f",
+   "type": "REQUEST_BILL",
+   "status": "OPEN",
+   "message": null,
+   "rating": null,
+   "guestLabel": "Table Table 1",
+   "handledById": null,
+   "createdAt": "2026-12-17T21:50:28.128Z",
+   "acknowledgedAt": null,
+   "resolvedAt": null,
+   "table": {
+    "id": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+    "name": "Table 1",
+    "code": "T01"
+   },
+   "order": null,
+   "handledBy": null
+  },
+  {
+   "id": "3e42cd53-7767-44ec-a6ba-c6531fc10356",
+   "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "tableId": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+   "roomId": null,
+   "orderId": null,
+   "qrCodeId": "bb2184f1-1ebe-4219-8437-642b177c871f",
+   "type": "CALL_WAITER",
+   "status": "ACKNOWLEDGED",
+   "message": null,
+   "rating": null,
+   "guestLabel": "Table Table 1",
+   "handledById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "createdAt": "2026-12-17T21:48:44.858Z",
+   "acknowledgedAt": "2026-12-17T21:49:06.742Z",
+   "resolvedAt": null,
+   "table": {
+    "id": "95ebdc6e-06bd-45b0-bcd3-bb3af523f778",
+    "name": "Table 1",
+    "code": "T01"
+   },
+   "order": null,
+   "handledBy": {
+    "id": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+    "firstName": "Selam",
+    "lastName": "Bekele"
+   }
+  }
+ ]
+}

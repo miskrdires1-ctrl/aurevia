@@ -1,0 +1,1409 @@
+[
+ {
+  "id": "8875ee1a-6ac3-4f16-a017-828a229f34c5",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "outletId": null,
+  "name": "Main Menu",
+  "description": "All-day dining menu for Bole Main",
+  "isDefault": true,
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.253Z",
+  "updatedAt": "2026-12-17T21:32:28.253Z",
+  "deletedAt": null,
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "categories": [
+   {
+    "id": "9f121a56-873d-4027-9b1d-ed3daea7928f",
+    "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+    "menuId": "8875ee1a-6ac3-4f16-a017-828a229f34c5",
+    "stationId": "755e0772-32fb-4565-8345-bdb728cb7d72",
+    "name": "Breakfast",
+    "description": "Served every morning until 11:30",
+    "imageUrl": null,
+    "sortOrder": 0,
+    "isActive": true,
+    "createdAt": "2026-12-17T21:32:28.304Z",
+    "updatedAt": "2026-12-17T21:32:28.304Z",
+    "deletedAt": null,
+    "station": {
+     "id": "755e0772-32fb-4565-8345-bdb728cb7d72",
+     "name": "Main Kitchen",
+     "code": "MAIN"
+    },
+    "items": [
+     {
+      "id": "f9e1bf6b-f733-4f09-a8bc-43fcfc15bf14",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "9f121a56-873d-4027-9b1d-ed3daea7928f",
+      "name": "Chechebsa",
+      "description": "Shredded flatbread folded in spiced berbere butter with yoghurt",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 18000,
+      "taxRateBps": null,
+      "prepMinutes": 15,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegetarian"
+      ],
+      "allergens": [
+       "gluten",
+       "milk"
+      ],
+      "sortOrder": 0,
+      "createdAt": "2026-12-17T21:32:28.317Z",
+      "updatedAt": "2026-12-17T21:52:51.339Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     },
+     {
+      "id": "82398bf7-a5f0-4f59-a364-eab940516e23",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "9f121a56-873d-4027-9b1d-ed3daea7928f",
+      "name": "Firfir",
+      "description": "Torn injera sautéed in rich berbere sauce",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 22000,
+      "taxRateBps": null,
+      "prepMinutes": 15,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegan"
+      ],
+      "allergens": [
+       "gluten"
+      ],
+      "sortOrder": 1,
+      "createdAt": "2026-12-17T21:32:28.334Z",
+      "updatedAt": "2026-12-17T21:32:28.334Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": [
+       {
+        "menuItemId": "82398bf7-a5f0-4f59-a364-eab940516e23",
+        "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+        "sortOrder": 0,
+        "group": {
+         "id": "b1608df2-bf49-4880-bfec-f4adbca28238",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Spice level",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 2,
+         "sortOrder": 1,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.282Z",
+         "updatedAt": "2026-12-17T21:32:28.282Z",
+         "modifiers": [
+          {
+           "id": "657753f0-042e-4d1b-9cf1-64f4385ea808",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Mild",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "935a2e04-a666-4f43-ae45-36edd48600bf",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Medium",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "bd4d95db-fdac-45b2-be98-8b310e2bff12",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Hot",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "e65c2244-1118-4791-b09e-fc445469e31a",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Extra berbere",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          }
+         ]
+        }
+       },
+       {
+        "menuItemId": "82398bf7-a5f0-4f59-a364-eab940516e23",
+        "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+        "sortOrder": 1,
+        "group": {
+         "id": "f345ea28-6e77-447b-a910-f55a3f84a160",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Add-ons",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 3,
+         "sortOrder": 2,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.292Z",
+         "updatedAt": "2026-12-17T21:32:28.292Z",
+         "modifiers": [
+          {
+           "id": "52c9009b-0e7b-4aa4-b159-126a9b043971",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Extra injera",
+           "priceDeltaMinor": 2500,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "960c3cc3-1413-484e-9b7a-e2b8d0afdc19",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Ayib (cottage cheese)",
+           "priceDeltaMinor": 3500,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "49180c23-adc8-433c-8f1a-7aa89b042ed3",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Fried egg",
+           "priceDeltaMinor": 2000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "250845c2-4e32-453f-a4a5-f498a3464916",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Awaze sauce",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "752ceea7-3d9c-4134-8746-85e32cd7c06b",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "9f121a56-873d-4027-9b1d-ed3daea7928f",
+      "name": "Enkulal Firfir",
+      "description": "Scrambled eggs with tomato, onion and green pepper, served with injera",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 16000,
+      "taxRateBps": null,
+      "prepMinutes": 12,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [],
+      "allergens": [
+       "egg",
+       "gluten"
+      ],
+      "sortOrder": 2,
+      "createdAt": "2026-12-17T21:32:28.350Z",
+      "updatedAt": "2026-12-17T21:32:28.350Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     }
+    ]
+   },
+   {
+    "id": "7b261cb9-7075-433b-8c70-3c0636eba726",
+    "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+    "menuId": "8875ee1a-6ac3-4f16-a017-828a229f34c5",
+    "stationId": "82796fda-b0e4-4068-9294-f9306b3ad699",
+    "name": "Starters & Salads",
+    "description": "Cold starters and fresh salads",
+    "imageUrl": null,
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-12-17T21:32:28.354Z",
+    "updatedAt": "2026-12-17T21:32:28.354Z",
+    "deletedAt": null,
+    "station": {
+     "id": "82796fda-b0e4-4068-9294-f9306b3ad699",
+     "name": "Cold Kitchen",
+     "code": "COLD"
+    },
+    "items": [
+     {
+      "id": "d4be9652-11a9-4d43-90c1-9f8102262d6a",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "7b261cb9-7075-433b-8c70-3c0636eba726",
+      "name": "Azifa",
+      "description": "Chilled green lentil salad with mustard, onion and green chilli",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 14000,
+      "taxRateBps": null,
+      "prepMinutes": 10,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegan"
+      ],
+      "allergens": [
+       "mustard"
+      ],
+      "sortOrder": 0,
+      "createdAt": "2026-12-17T21:32:28.360Z",
+      "updatedAt": "2026-12-17T21:32:28.360Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     },
+     {
+      "id": "e5ea1e68-4a1d-477c-86af-8619ed2339de",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "7b261cb9-7075-433b-8c70-3c0636eba726",
+      "name": "Aurevia Garden Salad",
+      "description": "Mixed greens, tomato, cucumber, red onion and house vinaigrette",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 18000,
+      "taxRateBps": null,
+      "prepMinutes": 8,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegetarian",
+       "gluten-free"
+      ],
+      "allergens": [],
+      "sortOrder": 1,
+      "createdAt": "2026-12-17T21:32:28.364Z",
+      "updatedAt": "2026-12-17T21:32:28.364Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     },
+     {
+      "id": "6f91406f-07c1-4447-bb61-19aee7311941",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "7b261cb9-7075-433b-8c70-3c0636eba726",
+      "name": "Avocado & Tomato",
+      "description": "Sliced avocado, tomato, onion and chilli-lime dressing",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 16000,
+      "taxRateBps": null,
+      "prepMinutes": 8,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegan",
+       "gluten-free"
+      ],
+      "allergens": [],
+      "sortOrder": 2,
+      "createdAt": "2026-12-17T21:32:28.368Z",
+      "updatedAt": "2026-12-17T21:32:28.368Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     }
+    ]
+   },
+   {
+    "id": "be364bd1-fd2d-4cf9-bf3b-8d8285125c25",
+    "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+    "menuId": "8875ee1a-6ac3-4f16-a017-828a229f34c5",
+    "stationId": "755e0772-32fb-4565-8345-bdb728cb7d72",
+    "name": "Mains",
+    "description": "Ethiopian classics, slow-cooked to order",
+    "imageUrl": null,
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-12-17T21:32:28.372Z",
+    "updatedAt": "2026-12-17T21:32:28.372Z",
+    "deletedAt": null,
+    "station": {
+     "id": "755e0772-32fb-4565-8345-bdb728cb7d72",
+     "name": "Main Kitchen",
+     "code": "MAIN"
+    },
+    "items": [
+     {
+      "id": "a45e0c83-9a62-464e-8a70-a2ca8e4466b1",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "be364bd1-fd2d-4cf9-bf3b-8d8285125c25",
+      "name": "Doro Wat",
+      "description": "Slow-cooked chicken stew in berbere sauce with boiled egg and injera",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 48000,
+      "taxRateBps": null,
+      "prepMinutes": 30,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [],
+      "allergens": [
+       "egg",
+       "gluten"
+      ],
+      "sortOrder": 0,
+      "createdAt": "2026-12-17T21:32:28.379Z",
+      "updatedAt": "2026-12-17T21:32:28.379Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": [
+       {
+        "menuItemId": "a45e0c83-9a62-464e-8a70-a2ca8e4466b1",
+        "groupId": "941119b7-0cf3-4189-9dcf-5dc977ef2d77",
+        "sortOrder": 0,
+        "group": {
+         "id": "941119b7-0cf3-4189-9dcf-5dc977ef2d77",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Portion",
+         "selectionType": "SINGLE",
+         "isRequired": true,
+         "minSelections": 1,
+         "maxSelections": 1,
+         "sortOrder": 0,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.261Z",
+         "updatedAt": "2026-12-17T21:32:28.261Z",
+         "modifiers": [
+          {
+           "id": "ecfc17fc-1a91-4a83-8382-19faeb833d65",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "941119b7-0cf3-4189-9dcf-5dc977ef2d77",
+           "name": "Regular",
+           "priceDeltaMinor": 0,
+           "isDefault": true,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.261Z",
+           "updatedAt": "2026-12-17T21:32:28.261Z"
+          },
+          {
+           "id": "6bdc017f-90a2-41cc-b790-ca75e5486652",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "941119b7-0cf3-4189-9dcf-5dc977ef2d77",
+           "name": "Large",
+           "priceDeltaMinor": 15000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.261Z",
+           "updatedAt": "2026-12-17T21:32:28.261Z"
+          }
+         ]
+        }
+       },
+       {
+        "menuItemId": "a45e0c83-9a62-464e-8a70-a2ca8e4466b1",
+        "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+        "sortOrder": 1,
+        "group": {
+         "id": "b1608df2-bf49-4880-bfec-f4adbca28238",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Spice level",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 2,
+         "sortOrder": 1,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.282Z",
+         "updatedAt": "2026-12-17T21:32:28.282Z",
+         "modifiers": [
+          {
+           "id": "657753f0-042e-4d1b-9cf1-64f4385ea808",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Mild",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "935a2e04-a666-4f43-ae45-36edd48600bf",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Medium",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "bd4d95db-fdac-45b2-be98-8b310e2bff12",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Hot",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "e65c2244-1118-4791-b09e-fc445469e31a",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Extra berbere",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          }
+         ]
+        }
+       },
+       {
+        "menuItemId": "a45e0c83-9a62-464e-8a70-a2ca8e4466b1",
+        "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+        "sortOrder": 2,
+        "group": {
+         "id": "f345ea28-6e77-447b-a910-f55a3f84a160",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Add-ons",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 3,
+         "sortOrder": 2,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.292Z",
+         "updatedAt": "2026-12-17T21:32:28.292Z",
+         "modifiers": [
+          {
+           "id": "52c9009b-0e7b-4aa4-b159-126a9b043971",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Extra injera",
+           "priceDeltaMinor": 2500,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "960c3cc3-1413-484e-9b7a-e2b8d0afdc19",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Ayib (cottage cheese)",
+           "priceDeltaMinor": 3500,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "49180c23-adc8-433c-8f1a-7aa89b042ed3",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Fried egg",
+           "priceDeltaMinor": 2000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "250845c2-4e32-453f-a4a5-f498a3464916",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Awaze sauce",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "ebb85b98-08df-4630-b846-6168740be55e",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "be364bd1-fd2d-4cf9-bf3b-8d8285125c25",
+      "name": "Shiro",
+      "description": "Creamy chickpea and bean stew simmered with berbere and garlic",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 18000,
+      "taxRateBps": null,
+      "prepMinutes": 20,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegan"
+      ],
+      "allergens": [
+       "gluten"
+      ],
+      "sortOrder": 1,
+      "createdAt": "2026-12-17T21:32:28.388Z",
+      "updatedAt": "2026-12-17T21:32:28.388Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": [
+       {
+        "menuItemId": "ebb85b98-08df-4630-b846-6168740be55e",
+        "groupId": "941119b7-0cf3-4189-9dcf-5dc977ef2d77",
+        "sortOrder": 0,
+        "group": {
+         "id": "941119b7-0cf3-4189-9dcf-5dc977ef2d77",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Portion",
+         "selectionType": "SINGLE",
+         "isRequired": true,
+         "minSelections": 1,
+         "maxSelections": 1,
+         "sortOrder": 0,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.261Z",
+         "updatedAt": "2026-12-17T21:32:28.261Z",
+         "modifiers": [
+          {
+           "id": "ecfc17fc-1a91-4a83-8382-19faeb833d65",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "941119b7-0cf3-4189-9dcf-5dc977ef2d77",
+           "name": "Regular",
+           "priceDeltaMinor": 0,
+           "isDefault": true,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.261Z",
+           "updatedAt": "2026-12-17T21:32:28.261Z"
+          },
+          {
+           "id": "6bdc017f-90a2-41cc-b790-ca75e5486652",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "941119b7-0cf3-4189-9dcf-5dc977ef2d77",
+           "name": "Large",
+           "priceDeltaMinor": 15000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.261Z",
+           "updatedAt": "2026-12-17T21:32:28.261Z"
+          }
+         ]
+        }
+       },
+       {
+        "menuItemId": "ebb85b98-08df-4630-b846-6168740be55e",
+        "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+        "sortOrder": 1,
+        "group": {
+         "id": "b1608df2-bf49-4880-bfec-f4adbca28238",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Spice level",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 2,
+         "sortOrder": 1,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.282Z",
+         "updatedAt": "2026-12-17T21:32:28.282Z",
+         "modifiers": [
+          {
+           "id": "657753f0-042e-4d1b-9cf1-64f4385ea808",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Mild",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "935a2e04-a666-4f43-ae45-36edd48600bf",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Medium",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "bd4d95db-fdac-45b2-be98-8b310e2bff12",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Hot",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "e65c2244-1118-4791-b09e-fc445469e31a",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Extra berbere",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          }
+         ]
+        }
+       },
+       {
+        "menuItemId": "ebb85b98-08df-4630-b846-6168740be55e",
+        "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+        "sortOrder": 2,
+        "group": {
+         "id": "f345ea28-6e77-447b-a910-f55a3f84a160",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Add-ons",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 3,
+         "sortOrder": 2,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.292Z",
+         "updatedAt": "2026-12-17T21:32:28.292Z",
+         "modifiers": [
+          {
+           "id": "52c9009b-0e7b-4aa4-b159-126a9b043971",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Extra injera",
+           "priceDeltaMinor": 2500,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "960c3cc3-1413-484e-9b7a-e2b8d0afdc19",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Ayib (cottage cheese)",
+           "priceDeltaMinor": 3500,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "49180c23-adc8-433c-8f1a-7aa89b042ed3",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Fried egg",
+           "priceDeltaMinor": 2000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "250845c2-4e32-453f-a4a5-f498a3464916",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Awaze sauce",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "3a777b39-afb6-44ac-92b3-a5c13177d6ea",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "be364bd1-fd2d-4cf9-bf3b-8d8285125c25",
+      "name": "Beyaynetu",
+      "description": "The grand platter: shiro, misir, gomen, atkilt and salads with injera",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 32000,
+      "taxRateBps": null,
+      "prepMinutes": 20,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegan"
+      ],
+      "allergens": [
+       "gluten"
+      ],
+      "sortOrder": 2,
+      "createdAt": "2026-12-17T21:32:28.397Z",
+      "updatedAt": "2026-12-17T21:32:28.397Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": [
+       {
+        "menuItemId": "3a777b39-afb6-44ac-92b3-a5c13177d6ea",
+        "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+        "sortOrder": 0,
+        "group": {
+         "id": "f345ea28-6e77-447b-a910-f55a3f84a160",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Add-ons",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 3,
+         "sortOrder": 2,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.292Z",
+         "updatedAt": "2026-12-17T21:32:28.292Z",
+         "modifiers": [
+          {
+           "id": "52c9009b-0e7b-4aa4-b159-126a9b043971",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Extra injera",
+           "priceDeltaMinor": 2500,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "960c3cc3-1413-484e-9b7a-e2b8d0afdc19",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Ayib (cottage cheese)",
+           "priceDeltaMinor": 3500,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "49180c23-adc8-433c-8f1a-7aa89b042ed3",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Fried egg",
+           "priceDeltaMinor": 2000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          },
+          {
+           "id": "250845c2-4e32-453f-a4a5-f498a3464916",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "f345ea28-6e77-447b-a910-f55a3f84a160",
+           "name": "Awaze sauce",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.292Z",
+           "updatedAt": "2026-12-17T21:32:28.292Z"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cdb99fd7-4baf-4cc4-a813-027efb0141e9",
+    "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+    "menuId": "8875ee1a-6ac3-4f16-a017-828a229f34c5",
+    "stationId": "729a6b78-bbff-437b-a8ed-db726c4e1a14",
+    "name": "Grill",
+    "description": "Charcoal-grilled meats and raw beef specialities",
+    "imageUrl": null,
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-12-17T21:32:28.407Z",
+    "updatedAt": "2026-12-17T21:32:28.407Z",
+    "deletedAt": null,
+    "station": {
+     "id": "729a6b78-bbff-437b-a8ed-db726c4e1a14",
+     "name": "Grill",
+     "code": "GRILL"
+    },
+    "items": [
+     {
+      "id": "4b533b5c-37c4-4f15-89cd-bb272e78b4cf",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "cdb99fd7-4baf-4cc4-a813-027efb0141e9",
+      "name": "Beef Tibs",
+      "description": "Sautéed beef cubes with rosemary, onion and green pepper, served sizzling",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 52000,
+      "taxRateBps": null,
+      "prepMinutes": 25,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [],
+      "allergens": [
+       "gluten"
+      ],
+      "sortOrder": 0,
+      "createdAt": "2026-12-17T21:32:28.414Z",
+      "updatedAt": "2026-12-17T21:32:28.414Z",
+      "deletedAt": null,
+      "variants": [
+       {
+        "id": "8bb06e89-43a2-4237-8829-f58bab15e6bc",
+        "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+        "menuItemId": "4b533b5c-37c4-4f15-89cd-bb272e78b4cf",
+        "name": "250 g",
+        "priceMinor": 52000,
+        "priceDeltaMinor": 0,
+        "isDefault": true,
+        "isActive": true,
+        "sortOrder": 0,
+        "createdAt": "2026-12-17T21:32:28.414Z",
+        "updatedAt": "2026-12-17T21:32:28.414Z"
+       },
+       {
+        "id": "45d2a7f5-ba62-40d2-99c2-576feea446c1",
+        "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+        "menuItemId": "4b533b5c-37c4-4f15-89cd-bb272e78b4cf",
+        "name": "500 g",
+        "priceMinor": 98000,
+        "priceDeltaMinor": 0,
+        "isDefault": false,
+        "isActive": true,
+        "sortOrder": 1,
+        "createdAt": "2026-12-17T21:32:28.414Z",
+        "updatedAt": "2026-12-17T21:32:28.414Z"
+       }
+      ],
+      "modifierGroups": [
+       {
+        "menuItemId": "4b533b5c-37c4-4f15-89cd-bb272e78b4cf",
+        "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+        "sortOrder": 0,
+        "group": {
+         "id": "b1608df2-bf49-4880-bfec-f4adbca28238",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Spice level",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 2,
+         "sortOrder": 1,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.282Z",
+         "updatedAt": "2026-12-17T21:32:28.282Z",
+         "modifiers": [
+          {
+           "id": "657753f0-042e-4d1b-9cf1-64f4385ea808",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Mild",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "935a2e04-a666-4f43-ae45-36edd48600bf",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Medium",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "bd4d95db-fdac-45b2-be98-8b310e2bff12",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Hot",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "e65c2244-1118-4791-b09e-fc445469e31a",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Extra berbere",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "51763846-c2bb-443d-bae3-24e68f98939d",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "cdb99fd7-4baf-4cc4-a813-027efb0141e9",
+      "name": "Kitfo",
+      "description": "Minced beef in mitmita and kibbeh butter with ayib and gomen",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 46000,
+      "taxRateBps": null,
+      "prepMinutes": 20,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [],
+      "allergens": [
+       "milk"
+      ],
+      "sortOrder": 1,
+      "createdAt": "2026-12-17T21:32:28.434Z",
+      "updatedAt": "2026-12-17T21:32:28.434Z",
+      "deletedAt": null,
+      "variants": [
+       {
+        "id": "a68feecf-c9f8-4d25-9327-da24918d68be",
+        "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+        "menuItemId": "51763846-c2bb-443d-bae3-24e68f98939d",
+        "name": "Regular",
+        "priceMinor": 46000,
+        "priceDeltaMinor": 0,
+        "isDefault": true,
+        "isActive": true,
+        "sortOrder": 0,
+        "createdAt": "2026-12-17T21:32:28.434Z",
+        "updatedAt": "2026-12-17T21:32:28.434Z"
+       },
+       {
+        "id": "888868bf-c8f5-4a98-a862-e15204ece04e",
+        "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+        "menuItemId": "51763846-c2bb-443d-bae3-24e68f98939d",
+        "name": "Special (with ayib & gomen)",
+        "priceMinor": 58000,
+        "priceDeltaMinor": 0,
+        "isDefault": false,
+        "isActive": true,
+        "sortOrder": 1,
+        "createdAt": "2026-12-17T21:32:28.434Z",
+        "updatedAt": "2026-12-17T21:32:28.434Z"
+       }
+      ],
+      "modifierGroups": [
+       {
+        "menuItemId": "51763846-c2bb-443d-bae3-24e68f98939d",
+        "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+        "sortOrder": 0,
+        "group": {
+         "id": "b1608df2-bf49-4880-bfec-f4adbca28238",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Spice level",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 2,
+         "sortOrder": 1,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.282Z",
+         "updatedAt": "2026-12-17T21:32:28.282Z",
+         "modifiers": [
+          {
+           "id": "657753f0-042e-4d1b-9cf1-64f4385ea808",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Mild",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "935a2e04-a666-4f43-ae45-36edd48600bf",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Medium",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "bd4d95db-fdac-45b2-be98-8b310e2bff12",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Hot",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "e65c2244-1118-4791-b09e-fc445469e31a",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Extra berbere",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "5cb7c540-70e9-44af-b610-5e96a989775e",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "cdb99fd7-4baf-4cc4-a813-027efb0141e9",
+      "name": "Gored Gored",
+      "description": "Cubes of raw beef tossed in mitmita, awaze and kibbeh butter",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 54000,
+      "taxRateBps": null,
+      "prepMinutes": 20,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [],
+      "allergens": [],
+      "sortOrder": 2,
+      "createdAt": "2026-12-17T21:32:28.447Z",
+      "updatedAt": "2026-12-17T21:32:28.447Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": [
+       {
+        "menuItemId": "5cb7c540-70e9-44af-b610-5e96a989775e",
+        "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+        "sortOrder": 0,
+        "group": {
+         "id": "b1608df2-bf49-4880-bfec-f4adbca28238",
+         "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+         "name": "Spice level",
+         "selectionType": "MULTIPLE",
+         "isRequired": false,
+         "minSelections": 0,
+         "maxSelections": 2,
+         "sortOrder": 1,
+         "isActive": true,
+         "createdAt": "2026-12-17T21:32:28.282Z",
+         "updatedAt": "2026-12-17T21:32:28.282Z",
+         "modifiers": [
+          {
+           "id": "657753f0-042e-4d1b-9cf1-64f4385ea808",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Mild",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 0,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "935a2e04-a666-4f43-ae45-36edd48600bf",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Medium",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 1,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "bd4d95db-fdac-45b2-be98-8b310e2bff12",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Hot",
+           "priceDeltaMinor": 0,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 2,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          },
+          {
+           "id": "e65c2244-1118-4791-b09e-fc445469e31a",
+           "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+           "groupId": "b1608df2-bf49-4880-bfec-f4adbca28238",
+           "name": "Extra berbere",
+           "priceDeltaMinor": 1000,
+           "isDefault": false,
+           "isActive": true,
+           "sortOrder": 3,
+           "createdAt": "2026-12-17T21:32:28.282Z",
+           "updatedAt": "2026-12-17T21:32:28.282Z"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "da8f4425-ee2d-48f8-b334-d0b1d1a9cbfe",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "cdb99fd7-4baf-4cc4-a813-027efb0141e9",
+      "name": "Grilled Tilapia",
+      "description": "Whole Lake Tana tilapia grilled with lemon, garlic and herbs",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 62000,
+      "taxRateBps": null,
+      "prepMinutes": 30,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "gluten-free"
+      ],
+      "allergens": [
+       "fish"
+      ],
+      "sortOrder": 3,
+      "createdAt": "2026-12-17T21:32:28.456Z",
+      "updatedAt": "2026-12-17T21:32:28.456Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     }
+    ]
+   },
+   {
+    "id": "ad6c3f36-908c-4e49-ad11-e5358f4fffcd",
+    "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+    "menuId": "8875ee1a-6ac3-4f16-a017-828a229f34c5",
+    "stationId": "d8ef59d0-7d08-4e7c-b8f9-411534a84f80",
+    "name": "Drinks",
+    "description": "Coffee ceremony, fresh juices and refreshments",
+    "imageUrl": null,
+    "sortOrder": 4,
+    "isActive": true,
+    "createdAt": "2026-12-17T21:32:28.464Z",
+    "updatedAt": "2026-12-17T21:32:28.464Z",
+    "deletedAt": null,
+    "station": {
+     "id": "d8ef59d0-7d08-4e7c-b8f9-411534a84f80",
+     "name": "Bar & Coffee",
+     "code": "BAR"
+    },
+    "items": [
+     {
+      "id": "9fc022de-fb0d-40a9-ab4a-6b4d4e5a7eee",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "ad6c3f36-908c-4e49-ad11-e5358f4fffcd",
+      "name": "Ethiopian Coffee (Jebena)",
+      "description": "Traditional coffee ceremony for two, roasted and brewed to order",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 8000,
+      "taxRateBps": null,
+      "prepMinutes": 12,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegan",
+       "gluten-free"
+      ],
+      "allergens": [],
+      "sortOrder": 0,
+      "createdAt": "2026-12-17T21:32:28.473Z",
+      "updatedAt": "2026-12-17T21:32:28.473Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     },
+     {
+      "id": "d7eeee68-1228-476a-b6ab-4d388505b703",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "ad6c3f36-908c-4e49-ad11-e5358f4fffcd",
+      "name": "Macchiato",
+      "description": "Espresso with steamed milk",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 7000,
+      "taxRateBps": null,
+      "prepMinutes": 5,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegetarian"
+      ],
+      "allergens": [
+       "milk"
+      ],
+      "sortOrder": 1,
+      "createdAt": "2026-12-17T21:32:28.482Z",
+      "updatedAt": "2026-12-17T21:32:28.482Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     },
+     {
+      "id": "0af1c291-58b8-43ef-a62c-d5ecceb952f2",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "ad6c3f36-908c-4e49-ad11-e5358f4fffcd",
+      "name": "Fresh Avocado Juice",
+      "description": "Avocado blended with lime and a touch of honey",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 12000,
+      "taxRateBps": null,
+      "prepMinutes": 6,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegetarian",
+       "gluten-free"
+      ],
+      "allergens": [],
+      "sortOrder": 2,
+      "createdAt": "2026-12-17T21:32:28.486Z",
+      "updatedAt": "2026-12-17T21:32:28.486Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     },
+     {
+      "id": "a4cde492-826d-4953-aaac-f98118a78c06",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "ad6c3f36-908c-4e49-ad11-e5358f4fffcd",
+      "name": "Ambo Mineral Water",
+      "description": "Sparkling natural mineral water, 500 ml",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 5000,
+      "taxRateBps": null,
+      "prepMinutes": 2,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegan",
+       "gluten-free"
+      ],
+      "allergens": [],
+      "sortOrder": 3,
+      "createdAt": "2026-12-17T21:32:28.490Z",
+      "updatedAt": "2026-12-17T21:32:28.490Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     },
+     {
+      "id": "8e264aff-d5bf-4902-aa46-cf351a5f2e26",
+      "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+      "categoryId": "ad6c3f36-908c-4e49-ad11-e5358f4fffcd",
+      "name": "Habesha Draft Beer",
+      "description": "Chilled local draught beer, 500 ml",
+      "imageUrl": null,
+      "sku": null,
+      "basePriceMinor": 9000,
+      "taxRateBps": null,
+      "prepMinutes": 3,
+      "isAvailable": true,
+      "isActive": true,
+      "dietaryTags": [
+       "vegan"
+      ],
+      "allergens": [
+       "gluten"
+      ],
+      "sortOrder": 4,
+      "createdAt": "2026-12-17T21:32:28.496Z",
+      "updatedAt": "2026-12-17T21:32:28.496Z",
+      "deletedAt": null,
+      "variants": [],
+      "modifierGroups": []
+     }
+    ]
+   }
+  ]
+ }
+]

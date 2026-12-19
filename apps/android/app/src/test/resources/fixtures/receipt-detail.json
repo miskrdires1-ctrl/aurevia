@@ -1,0 +1,96 @@
+{
+ "id": "3590e166-9cee-46fe-88d9-de778abdabe9",
+ "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+ "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+ "orderId": "d0f6e276-7fc1-4e3c-838d-3f8baf1a0414",
+ "paymentId": "22d8d87f-4e2e-44f9-869b-5fb9ecad446c",
+ "shiftId": "e3a8ee81-188f-40f9-a959-96b950a9e822",
+ "receiptNumber": "RCP-000006",
+ "type": "PAYMENT",
+ "currency": "ETB",
+ "subtotalMinor": 62000,
+ "discountMinor": 0,
+ "serviceMinor": 0,
+ "taxMinor": 9300,
+ "totalMinor": 71300,
+ "snapshot": {
+  "type": "PAYMENT",
+  "items": [
+   {
+    "name": "Chechebsa",
+    "variant": null,
+    "quantity": 1,
+    "modifiersText": null,
+    "lineTotalMinor": 20700,
+    "unitPriceMinor": 18000
+   },
+   {
+    "name": "Firfir",
+    "variant": null,
+    "quantity": 2,
+    "modifiersText": "Hot",
+    "lineTotalMinor": 50600,
+    "unitPriceMinor": 22000
+   }
+  ],
+  "order": {
+   "id": "d0f6e276-7fc1-4e3c-838d-3f8baf1a0414",
+   "type": "DINE_IN",
+   "table": "Table 2",
+   "status": "COMPLETED",
+   "currency": "ETB",
+   "guestName": null,
+   "orderNumber": "ORD-000006"
+  },
+  "totals": {
+   "dueMinor": 0,
+   "taxMinor": 9300,
+   "paidMinor": 71300,
+   "totalMinor": 71300,
+   "discountMinor": 0,
+   "subtotalMinor": 62000,
+   "serviceChargeMinor": 0
+  },
+  "payment": {
+   "id": "22d8d87f-4e2e-44f9-869b-5fb9ecad446c",
+   "reference": "PAY-000006",
+   "methodKind": "CASH",
+   "verifiedAt": "2026-12-18T18:42:10.021Z",
+   "amountMinor": 71300,
+   "changeMinor": 8700,
+   "methodLabel": "Cash",
+   "verifiedSource": "cashier_confirmation",
+   "providerReference": null,
+   "amountTenderedMinor": 80000,
+   "providerTransactionId": null
+  },
+  "business": {
+   "name": "Aurevia Demo Hotel & Restaurant",
+   "phone": "+251 11 555 0100",
+   "branch": "Bole Main",
+   "address": "Bole Road, Addis Ababa"
+  },
+  "issuedAt": "2026-12-18T18:42:10.021Z"
+ },
+ "issuedById": "6f541c3d-9b88-4dc3-9dab-52a748df2cba",
+ "issuedAt": "2026-12-18T18:42:10.184Z",
+ "branch": {
+  "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "name": "Bole Main"
+ },
+ "order": {
+  "id": "d0f6e276-7fc1-4e3c-838d-3f8baf1a0414",
+  "orderNumber": "ORD-000006"
+ },
+ "payment": {
+  "id": "22d8d87f-4e2e-44f9-869b-5fb9ecad446c",
+  "reference": "PAY-000006",
+  "methodKind": "CASH",
+  "status": "COMPLETED"
+ },
+ "issuedBy": {
+  "id": "6f541c3d-9b88-4dc3-9dab-52a748df2cba",
+  "firstName": "Yonas",
+  "lastName": "Kebede"
+ }
+}

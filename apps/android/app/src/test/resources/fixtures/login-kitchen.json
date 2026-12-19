@@ -1,0 +1,15 @@
+{
+ "accessToken": "test-access-token.redacted",
+ "refreshToken": "test-refresh-token.redacted",
+ "sessionId": "d5496fe6-a4f3-49e5-a9f6-73fc45cb57aa",
+ "accessTokenExpiresIn": "15m",
+ "refreshTokenExpiresAt": "2027-01-17T18:40:20.939Z",
+ "user": {
+  "id": "8ada98a9-6909-4901-bbcd-b835cad94e9e",
+  "email": "kitchen@demo.aurevia.app",
+  "firstName": "Liya",
+  "lastName": "Mekonnen",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "isPlatformAdmin": false
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "status": 200,
+ "body": {
+  "user": {
+   "id": "8ada98a9-6909-4901-bbcd-b835cad94e9e",
+   "email": "kitchen@demo.aurevia.app",
+   "phone": null,
+   "firstName": "Liya",
+   "lastName": "Mekonnen",
+   "status": "ACTIVE",
+   "isPlatformAdmin": false,
+   "lastLoginAt": "2026-12-18T18:40:20.865Z",
+   "createdAt": "2026-12-17T20:04:06.651Z"
+  },
+  "tenant": {
+   "id": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+   "name": "Aurevia Demo Hotel & Restaurant",
+   "slug": "aurevia-demo",
+   "businessType": "HOTEL_AND_RESTAURANT",
+   "currency": "ETB",
+   "timezone": "Africa/Addis_Ababa",
+   "locale": "en",
+   "taxRateBps": 1500,
+   "serviceChargeBps": 0,
+   "phone": "+251 11 555 0100",
+   "email": "hello@demo.aurevia.app",
+   "address": "Bole Road, Addis Ababa",
+   "logoUrl": null
+  },
+  "subscription": {
+   "planCode": "BUSINESS",
+   "planName": "Business",
+   "status": "ACTIVE",
+   "trialEndsAt": null,
+   "currentPeriodEnd": "2027-12-17T20:04:06.061Z",
+   "graceEndsAt": null,
+   "features": {
+    "pos": true,
+    "hotel": true,
+    "qrMenu": true,
+    "employees": true,
+    "inventory": true,
+    "aiInsights": false,
+    "purchasing": true,
+    "multiBranch": true,
+    "housekeeping": true,
+    "guestOrdering": true,
+    "kitchenDisplay": true,
+    "prioritySupport": false,
+    "advancedAnalytics": true,
+    "customIntegrations": false
+   },
+   "maxBranches": 5,
+   "maxUsers": 100,
+   "maxRooms": 100
+  },
+  "branches": [
+   {
+    "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+    "name": "Bole Main",
+    "code": "MAIN"
+   },
+   {
+    "id": "2f3e4ca8-9b74-4b18-9670-2b804ed44c99",
+    "name": "Kazanchis Branch",
+    "code": "KAZ"
+   }
+  ],
+  "roles": [
+   "KITCHEN_STAFF"
+  ],
+  "permissions": [
+   "kitchen:read",
+   "kitchen:update",
+   "menu:read",
+   "notifications:read",
+   "orders:read"
+  ]
+ }
+}

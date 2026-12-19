@@ -1,0 +1,40 @@
+package com.aurevia.app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// AUREVIA brand palette — black & gold on warm neutrals (mirrors apps/web design tokens).
+val BrandDark = Color(0xFF171615)
+val BrandDark2 = Color(0xFF292724)
+val BrandGold = Color(0xFFD6AD59)
+val BrandGoldSoft = Color(0xFFF6ECD8)
+val BrandGoldLight = Color(0xFFE9C77D)
+val BrandWarm = Color(0xFFF8F7F3)
+val BrandWarm2 = Color(0xFFEFEDE7)
+val BrandMuted = Color(0xFF77736C)
+val BrandText = Color(0xFF222222)
+
+val SurfaceLight = Color(0xFFFFFFFF)
+val OutlineLight = Color(0xFFE4E1DA)
+val BackgroundDark = Color(0xFF171615)
+val SurfaceDark = Color(0xFF1F1E1C)
+val SurfaceVariantDark = Color(0xFF292724)
+val OutlineDark = Color(0xFF3D3A35)
+val OnDark = Color(0xFFF8F7F3)
+val OnDarkMuted = Color(0xFFB5B0A6)
+
+val Success600 = Color(0xFF1B8F5C)
+val Success100 = Color(0xFFE1F4EA)
+val Warning600 = Color(0xFFB4771A)
+val Warning100 = Color(0xFFFCEFD8)
+val Danger600 = Color(0xFFDC5151)
+val Danger100 = Color(0xFFFBE4E4)
+val Info600 = Color(0xFF1F5FBF)
+val Info100 = Color(0xFFE6EEFB)
+val Teal600 = Color(0xFF0F766E)
+val Teal100 = Color(0xFFDDF3F0)
+val Neutral600 = Color(0xFF4B5563)
+val Neutral100 = Color(0xFFECEEF1)
+val Urgent600 = Color(0xFFB42318)
+val Urgent100 = Color(0xFFFDE4DF)
+val Amber600 = Color(0xFFA65B0A)
+val Amber100 = Color(0xFFFDEBD3)

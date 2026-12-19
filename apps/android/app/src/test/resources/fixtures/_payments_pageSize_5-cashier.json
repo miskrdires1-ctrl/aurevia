@@ -1,0 +1,333 @@
+{
+ "total": 5,
+ "page": 1,
+ "pageSize": 5,
+ "rows": [
+  {
+   "id": "13dd3302-fe6d-4065-94ee-3dd3a09e9dea",
+   "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "orderId": "43c34470-fbea-4d5e-80f4-f3866cddb8f7",
+   "shiftId": "fb1e63a0-bb8f-4597-bcbd-b5d52f17e8dc",
+   "providerId": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+   "methodKind": "CASH",
+   "status": "COMPLETED",
+   "amountMinor": 20700,
+   "currency": "ETB",
+   "amountTenderedMinor": 25000,
+   "changeMinor": 4300,
+   "reference": "PAY-000005",
+   "providerTransactionId": null,
+   "providerReference": null,
+   "idempotencyKey": "pos-f23b4b31-e9f8-4447-aae8-af1141cdc97e",
+   "verifiedAt": "2026-12-17T23:27:31.443Z",
+   "verifiedById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "verifiedSource": "cashier_confirmation",
+   "failureReason": null,
+   "refundedMinor": 0,
+   "metadata": null,
+   "createdById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "createdAt": "2026-12-17T23:27:31.444Z",
+   "updatedAt": "2026-12-17T23:27:31.454Z",
+   "order": {
+    "id": "43c34470-fbea-4d5e-80f4-f3866cddb8f7",
+    "orderNumber": "ORD-000005",
+    "status": "COMPLETED",
+    "totalMinor": 20700,
+    "paidMinor": 20700,
+    "refundedMinor": 0,
+    "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+    "tableId": null,
+    "table": null
+   },
+   "provider": {
+    "id": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+    "code": "CASH",
+    "name": "Cash",
+    "kind": "MANUAL"
+   },
+   "createdBy": {
+    "id": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+    "firstName": "Selam",
+    "lastName": "Bekele"
+   },
+   "refunds": [],
+   "receipts": [
+    {
+     "id": "b84dd72a-b840-4263-9186-416f22c89d86",
+     "receiptNumber": "RCP-000005",
+     "type": "PAYMENT",
+     "totalMinor": 20700,
+     "issuedAt": "2026-12-17T23:27:31.504Z"
+    }
+   ]
+  },
+  {
+   "id": "3bb9eae0-b251-48cd-bf41-4cf9252c3445",
+   "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "orderId": "8cf4962c-e2b2-4714-9176-1e3635d46696",
+   "shiftId": "0f990c45-7126-4416-8d81-13da829f5c7b",
+   "providerId": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+   "methodKind": "CASH",
+   "status": "COMPLETED",
+   "amountMinor": 19090,
+   "currency": "ETB",
+   "amountTenderedMinor": 19090,
+   "changeMinor": 0,
+   "reference": "PAY-000004",
+   "providerTransactionId": null,
+   "providerReference": null,
+   "idempotencyKey": "pos-ea465a77-7aa8-40fb-a026-7815ae1651a2",
+   "verifiedAt": "2026-12-17T23:08:45.825Z",
+   "verifiedById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "verifiedSource": "cashier_confirmation",
+   "failureReason": null,
+   "refundedMinor": 0,
+   "metadata": null,
+   "createdById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "createdAt": "2026-12-17T23:08:45.827Z",
+   "updatedAt": "2026-12-17T23:08:45.834Z",
+   "order": {
+    "id": "8cf4962c-e2b2-4714-9176-1e3635d46696",
+    "orderNumber": "ORD-000003",
+    "status": "COMPLETED",
+    "totalMinor": 19090,
+    "paidMinor": 19090,
+    "refundedMinor": 0,
+    "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+    "tableId": "6d13e544-80d0-4a26-9c6a-fa538ca24639",
+    "table": {
+     "id": "6d13e544-80d0-4a26-9c6a-fa538ca24639",
+     "name": "Table 3"
+    }
+   },
+   "provider": {
+    "id": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+    "code": "CASH",
+    "name": "Cash",
+    "kind": "MANUAL"
+   },
+   "createdBy": {
+    "id": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+    "firstName": "Selam",
+    "lastName": "Bekele"
+   },
+   "refunds": [],
+   "receipts": [
+    {
+     "id": "86fd7102-6e89-494a-ba07-d85899b510ea",
+     "receiptNumber": "RCP-000004",
+     "type": "PAYMENT",
+     "totalMinor": 19090,
+     "issuedAt": "2026-12-17T23:08:45.854Z"
+    }
+   ]
+  },
+  {
+   "id": "6be5cc08-2d7a-4c26-9aa6-dcf661448261",
+   "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "orderId": "8a3f1541-9f7d-4fe3-b941-0c5187f82c3e",
+   "shiftId": "0f990c45-7126-4416-8d81-13da829f5c7b",
+   "providerId": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+   "methodKind": "CASH",
+   "status": "COMPLETED",
+   "amountMinor": 10700,
+   "currency": "ETB",
+   "amountTenderedMinor": 20000,
+   "changeMinor": 9300,
+   "reference": "PAY-000003",
+   "providerTransactionId": null,
+   "providerReference": null,
+   "idempotencyKey": "pos-fce182a1-8507-4e2a-bda5-37754767497d",
+   "verifiedAt": "2026-12-17T23:08:18.444Z",
+   "verifiedById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "verifiedSource": "cashier_confirmation",
+   "failureReason": null,
+   "refundedMinor": 0,
+   "metadata": null,
+   "createdById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "createdAt": "2026-12-17T23:08:18.445Z",
+   "updatedAt": "2026-12-17T23:08:18.454Z",
+   "order": {
+    "id": "8a3f1541-9f7d-4fe3-b941-0c5187f82c3e",
+    "orderNumber": "ORD-000004",
+    "status": "COMPLETED",
+    "totalMinor": 20700,
+    "paidMinor": 20700,
+    "refundedMinor": 0,
+    "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+    "tableId": "6d13e544-80d0-4a26-9c6a-fa538ca24639",
+    "table": {
+     "id": "6d13e544-80d0-4a26-9c6a-fa538ca24639",
+     "name": "Table 3"
+    }
+   },
+   "provider": {
+    "id": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+    "code": "CASH",
+    "name": "Cash",
+    "kind": "MANUAL"
+   },
+   "createdBy": {
+    "id": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+    "firstName": "Selam",
+    "lastName": "Bekele"
+   },
+   "refunds": [],
+   "receipts": [
+    {
+     "id": "0e76d758-4c56-4450-b0ea-4b5afeee1506",
+     "receiptNumber": "RCP-000003",
+     "type": "PAYMENT",
+     "totalMinor": 20700,
+     "issuedAt": "2026-12-17T23:08:18.475Z"
+    }
+   ]
+  },
+  {
+   "id": "7a6c2f1f-b9b1-421b-b43f-948de947bb28",
+   "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "orderId": "8a3f1541-9f7d-4fe3-b941-0c5187f82c3e",
+   "shiftId": "0f990c45-7126-4416-8d81-13da829f5c7b",
+   "providerId": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+   "methodKind": "CASH",
+   "status": "COMPLETED",
+   "amountMinor": 10000,
+   "currency": "ETB",
+   "amountTenderedMinor": 10000,
+   "changeMinor": 0,
+   "reference": "PAY-000002",
+   "providerTransactionId": null,
+   "providerReference": null,
+   "idempotencyKey": "pos-d4875b91-b88d-4501-99c1-461fc33c2816",
+   "verifiedAt": "2026-12-17T23:07:57.163Z",
+   "verifiedById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "verifiedSource": "cashier_confirmation",
+   "failureReason": null,
+   "refundedMinor": 0,
+   "metadata": null,
+   "createdById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "createdAt": "2026-12-17T23:07:57.165Z",
+   "updatedAt": "2026-12-17T23:07:57.177Z",
+   "order": {
+    "id": "8a3f1541-9f7d-4fe3-b941-0c5187f82c3e",
+    "orderNumber": "ORD-000004",
+    "status": "COMPLETED",
+    "totalMinor": 20700,
+    "paidMinor": 20700,
+    "refundedMinor": 0,
+    "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+    "tableId": "6d13e544-80d0-4a26-9c6a-fa538ca24639",
+    "table": {
+     "id": "6d13e544-80d0-4a26-9c6a-fa538ca24639",
+     "name": "Table 3"
+    }
+   },
+   "provider": {
+    "id": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+    "code": "CASH",
+    "name": "Cash",
+    "kind": "MANUAL"
+   },
+   "createdBy": {
+    "id": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+    "firstName": "Selam",
+    "lastName": "Bekele"
+   },
+   "refunds": [],
+   "receipts": [
+    {
+     "id": "829f129d-b57d-41e5-9985-6d17ba1cc856",
+     "receiptNumber": "RCP-000002",
+     "type": "PAYMENT",
+     "totalMinor": 20700,
+     "issuedAt": "2026-12-17T23:07:57.205Z"
+    }
+   ]
+  },
+  {
+   "id": "3961ad15-4c21-43a7-918e-8a51dc70b4d4",
+   "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+   "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "orderId": "e1dac68d-4443-4e7d-b486-651c1e2c9981",
+   "shiftId": "0f990c45-7126-4416-8d81-13da829f5c7b",
+   "providerId": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+   "methodKind": "CASH",
+   "status": "COMPLETED",
+   "amountMinor": 75325,
+   "currency": "ETB",
+   "amountTenderedMinor": 100000,
+   "changeMinor": 24675,
+   "reference": "PAY-000001",
+   "providerTransactionId": null,
+   "providerReference": null,
+   "idempotencyKey": "pos-b4b16411-699c-40c8-8ed0-2804d6af395f",
+   "verifiedAt": "2026-12-17T23:03:56.494Z",
+   "verifiedById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "verifiedSource": "cashier_confirmation",
+   "failureReason": null,
+   "refundedMinor": 0,
+   "metadata": null,
+   "createdById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+   "createdAt": "2026-12-17T23:03:56.496Z",
+   "updatedAt": "2026-12-17T23:03:56.510Z",
+   "order": {
+    "id": "e1dac68d-4443-4e7d-b486-651c1e2c9981",
+    "orderNumber": "ORD-000002",
+    "status": "COMPLETED",
+    "totalMinor": 75325,
+    "paidMinor": 75325,
+    "refundedMinor": 0,
+    "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+    "tableId": "30429feb-cc7b-4d81-9302-8da2f41b2e96",
+    "table": {
+     "id": "30429feb-cc7b-4d81-9302-8da2f41b2e96",
+     "name": "Table 2"
+    }
+   },
+   "provider": {
+    "id": "253b0042-f4f7-44e7-9e14-a3ce38b4b164",
+    "code": "CASH",
+    "name": "Cash",
+    "kind": "MANUAL"
+   },
+   "createdBy": {
+    "id": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+    "firstName": "Selam",
+    "lastName": "Bekele"
+   },
+   "refunds": [
+    {
+     "id": "61ea8a3f-6d0c-4254-aa95-75b6ed0d4e1e",
+     "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+     "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+     "paymentId": "3961ad15-4c21-43a7-918e-8a51dc70b4d4",
+     "orderId": "e1dac68d-4443-4e7d-b486-651c1e2c9981",
+     "shiftId": null,
+     "amountMinor": 5325,
+     "currency": "ETB",
+     "reason": "Cold dish - partial refund",
+     "status": "APPROVED",
+     "requestedById": "a981d646-8306-4c2b-a2b9-2450a0eab3d2",
+     "approvedById": "b994763d-a372-435c-b165-1d12e1e5bcc6",
+     "providerRefundId": null,
+     "processedAt": null,
+     "createdAt": "2026-12-17T23:12:20.128Z",
+     "updatedAt": "2026-12-17T23:13:38.308Z"
+    }
+   ],
+   "receipts": [
+    {
+     "id": "fb8efcf4-72a5-40e4-9721-f55c94d59a00",
+     "receiptNumber": "RCP-000001",
+     "type": "PAYMENT",
+     "totalMinor": 75325,
+     "issuedAt": "2026-12-17T23:03:56.545Z"
+    }
+   ]
+  }
+ ]
+}

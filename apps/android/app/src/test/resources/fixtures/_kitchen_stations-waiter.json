@@ -1,0 +1,70 @@
+[
+ {
+  "id": "d8ef59d0-7d08-4e7c-b8f9-411534a84f80",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "name": "Bar & Coffee",
+  "code": "BAR",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.053Z",
+  "updatedAt": "2026-12-17T21:32:28.053Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "_count": {
+   "kitchenTickets": 0
+  }
+ },
+ {
+  "id": "82796fda-b0e4-4068-9294-f9306b3ad699",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "name": "Cold Kitchen",
+  "code": "COLD",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.039Z",
+  "updatedAt": "2026-12-17T21:32:28.039Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "_count": {
+   "kitchenTickets": 0
+  }
+ },
+ {
+  "id": "729a6b78-bbff-437b-a8ed-db726c4e1a14",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "name": "Grill",
+  "code": "GRILL",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:28.017Z",
+  "updatedAt": "2026-12-17T21:32:28.017Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "_count": {
+   "kitchenTickets": 0
+  }
+ },
+ {
+  "id": "755e0772-32fb-4565-8345-bdb728cb7d72",
+  "tenantId": "f2c33bb3-0a7a-4c06-bc84-9cae53b51d4a",
+  "branchId": "47108efa-862c-4b72-a030-73fd9d30c58f",
+  "name": "Main Kitchen",
+  "code": "MAIN",
+  "isActive": true,
+  "createdAt": "2026-12-17T21:32:27.997Z",
+  "updatedAt": "2026-12-17T21:32:27.997Z",
+  "branch": {
+   "id": "47108efa-862c-4b72-a030-73fd9d30c58f",
+   "name": "Bole Main"
+  },
+  "_count": {
+   "kitchenTickets": 0
+  }
+ }
+]

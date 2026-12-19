@@ -1,0 +1,2252 @@
+// AUREVIA — complete data model (Phase 1 foundation, used across all phases).
+// Conventions:
+//  - UUID primary keys
+//  - every tenant-owned record carries tenantId (never trusted from client input)
+//  - money is stored as integer minor units (santim for ETB); never floats
+//  - quantities are Decimal(18,6)
+//  - soft deletion via deletedAt on business master data
+//  - immutable financial/audit history (no updates, only inserts)
+//  - Row-Level Security is added in the SQL migration `rls_policies`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+// ───────────────────────────── ENUMS ─────────────────────────────
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum BusinessType {
+  HOTEL
+  RESTAURANT
+  HOTEL_AND_RESTAURANT
+  CAFE
+  OTHER
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  GRACE_PERIOD
+  SUSPENDED
+  CANCELLED
+  EXPIRED
+}
+
+enum SubscriptionInvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  UNCOLLECTIBLE
+}
+
+enum RoleScope {
+  PLATFORM
+  TENANT
+}
+
+enum UserStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  DISABLED
+}
+
+enum PropertyType {
+  HOTEL
+  RESORT
+  LODGE
+  GUEST_HOUSE
+  SERVICED_APARTMENT
+}
+
+enum OutletType {
+  RESTAURANT
+  CAFE
+  BAR
+  LOUNGE
+  ROOM_SERVICE
+  OTHER
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+  CLEANING
+  OUT_OF_SERVICE
+}
+
+enum QRCodeTargetType {
+  TABLE
+  ROOM
+  SERVICE_POINT
+}
+
+enum ModifierSelectionType {
+  SINGLE
+  MULTIPLE
+}
+
+enum OrderType {
+  DINE_IN
+  ROOM_SERVICE
+  TAKEAWAY
+}
+
+enum OrderSource {
+  GUEST_QR
+  WAITER
+  POS
+  ROOM_SERVICE
+  RECEPTION
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderItemStatus {
+  PENDING
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+enum ServiceRequestType {
+  CALL_WAITER
+  REQUEST_BILL
+  ASSISTANCE
+  FEEDBACK
+  ROOM_SERVICE
+}
+
+enum ServiceRequestStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+  CLOSED
+}
+
+enum KitchenTicketStatus {
+  QUEUED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum KitchenPriority {
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum ShiftStatus {
+  OPEN
+  CLOSED
+}
+
+enum ReceiptType {
+  PAYMENT
+  REFUND
+  FOLIO
+}
+
+enum PaymentMethodKind {
+  CASH
+  TELEBIRR
+  CBE_BIRR
+  BANK_TRANSFER
+  CARD
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PROCESSED
+  FAILED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  VOID
+  OVERDUE
+}
+
+enum FinancialTransactionType {
+  SALE
+  PAYMENT
+  REFUND
+  EXPENSE
+  ADJUSTMENT
+  SUBSCRIPTION_INVOICE
+}
+
+enum FinancialDirection {
+  CREDIT
+  DEBIT
+}
+
+enum ExpenseStatus {
+  RECORDED
+  APPROVED
+  VOID
+}
+
+enum RoomStatus {
+  AVAILABLE
+  RESERVED
+  OCCUPIED
+  CLEANING
+  MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+  NO_SHOW
+}
+
+enum GuestStayStatus {
+  IN_HOUSE
+  CHECKED_OUT
+}
+
+enum HousekeepingTaskType {
+  CLEANING
+  TURNDOWN
+  DEEP_CLEAN
+  INSPECTION
+}
+
+enum HousekeepingTaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum MaintenancePriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CANCELLED
+}
+
+enum StockMovementType {
+  OPENING
+  PURCHASE_RECEIPT
+  CONSUMPTION
+  WASTE
+  ADJUSTMENT
+  TRANSFER_IN
+  TRANSFER_OUT
+  RETURN
+}
+
+enum StockLocationType {
+  MAIN_STORE
+  KITCHEN
+  BAR
+  HOUSEKEEPING
+  OTHER
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  SUBMITTED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  SUSPENDED
+  TERMINATED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  HALF_DAY
+  ON_LEAVE
+}
+
+enum PaymentProviderKind {
+  MOBILE_MONEY
+  BANK
+  CARD
+  AGGREGATOR
+  MANUAL
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+enum NotificationChannel {
+  IN_APP
+  WEBSOCKET
+  EMAIL
+  SMS
+  PUSH
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+  READ
+}
+
+enum DocumentType {
+  RECEIPT
+  REPORT
+  INVOICE
+  CONTRACT
+  OTHER
+}
+
+// ───────────────────────────── PLATFORM (SAAS) ─────────────────────────────
+
+model SubscriptionPlan {
+  id                String                 @id @default(uuid()) @db.Uuid
+  code              String                 @unique // STARTER | PROFESSIONAL | BUSINESS | ENTERPRISE
+  name              String
+  description       String?
+  priceMonthlyMinor Int
+  currency          String                 @default("ETB")
+  trialDays         Int                    @default(14)
+  features          Json // { pos, kitchen, inventory, hotel, employees, advancedAnalytics, multiBranch, ai, apiAccess }
+  maxBranches       Int?
+  maxUsers          Int?
+  maxRooms          Int?
+  sortOrder         Int                    @default(0)
+  isActive          Boolean                @default(true)
+  createdAt         DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime               @updatedAt @db.Timestamptz(3)
+  subscriptions     Subscription[]
+  invoices          SubscriptionInvoice[]
+
+  @@map("subscription_plans")
+}
+
+model Tenant {
+  id                String        @id @default(uuid()) @db.Uuid
+  name              String
+  slug              String        @unique
+  businessType      BusinessType  @default(HOTEL_AND_RESTAURANT)
+  status            TenantStatus  @default(ACTIVE)
+  currency          String        @default("ETB")
+  timezone          String        @default("Africa/Addis_Ababa")
+  locale            String        @default("en")
+  taxRateBps        Int           @default(1500)
+  serviceChargeBps  Int           @default(0)
+  phone             String?
+  email             String?
+  address           String?
+  logoUrl           String?
+  settings          Json?
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(3)
+  deletedAt         DateTime?     @db.Timestamptz(3)
+
+  subscriptions          Subscription[]
+  subscriptionInvoices   SubscriptionInvoice[]
+  branches               Branch[]
+  properties             Property[]
+  outlets                Outlet[]
+  departments            Department[]
+  users                  User[]
+  roles                  Role[]
+  auditLogs              AuditLog[]
+  loginAttempts          LoginAttempt[]
+  securityEvents         SecurityEvent[]
+  diningTables           DiningTable[]
+  qrCodes                QRCode[]
+  menus                  Menu[]
+  menuCategories         MenuCategory[]
+  menuItems              MenuItem[]
+  itemVariants           ItemVariant[]
+  modifierGroups         ModifierGroup[]
+  itemModifiers          ItemModifier[]
+  kitchenStations        KitchenStation[]
+  orders                 Order[]
+  orderItems             OrderItem[]
+  orderStatusHistory     OrderStatusHistory[]
+  waiterAssignments      WaiterAssignment[]
+  serviceRequests        ServiceRequest[]
+  kitchenTickets         KitchenTicket[]
+  kitchenTicketItems     KitchenTicketItem[]
+  terminals              Terminal[]
+  cashRegisters          CashRegister[]
+  cashShifts             CashShift[]
+  receipts               Receipt[]
+  payments               Payment[]
+  paymentAllocations     PaymentAllocation[]
+  refunds                Refund[]
+  invoices               Invoice[]
+  financialTransactions  FinancialTransaction[]
+  expenses               Expense[]
+  reconciliationRecords  ReconciliationRecord[]
+  roomTypes              RoomType[]
+  rooms                  Room[]
+  guests                 Guest[]
+  reservations           Reservation[]
+  guestStays             GuestStay[]
+  housekeepingTasks      HousekeepingTask[]
+  maintenanceRequests    MaintenanceRequest[]
+  ingredients            Ingredient[]
+  stockLocations         StockLocation[]
+  stockBalances          StockBalance[]
+  stockMovements         StockMovement[]
+  recipes                Recipe[]
+  recipeItems            RecipeItem[]
+  suppliers              Supplier[]
+  purchaseOrders         PurchaseOrder[]
+  purchaseOrderItems     PurchaseOrderItem[]
+  goodsReceipts          GoodsReceipt[]
+  goodsReceiptItems      GoodsReceiptItem[]
+  employees              Employee[]
+  employeeShifts         EmployeeShift[]
+  attendanceRecords      AttendanceRecord[]
+  paymentProviders       PaymentProvider[]
+  webhookEvents          WebhookEvent[]
+  notificationLogs       NotificationLog[]
+  documentUploads        DocumentUpload[]
+  notifications          Notification[]
+
+  @@index([status])
+  @@map("tenants")
+}
+
+model Subscription {
+  id                 String             @id @default(uuid()) @db.Uuid
+  tenantId           String             @db.Uuid
+  planId             String             @db.Uuid
+  status             SubscriptionStatus @default(TRIALING)
+  startedAt          DateTime           @default(now()) @db.Timestamptz(3)
+  trialEndsAt        DateTime?          @db.Timestamptz(3)
+  currentPeriodStart DateTime           @default(now()) @db.Timestamptz(3)
+  currentPeriodEnd   DateTime?          @db.Timestamptz(3)
+  graceEndsAt        DateTime?          @db.Timestamptz(3)
+  cancelledAt        DateTime?          @db.Timestamptz(3)
+  createdAt          DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @db.Timestamptz(3)
+
+  tenant  Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  plan    SubscriptionPlan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  invoices SubscriptionInvoice[]
+
+  @@index([tenantId, status])
+  @@map("subscriptions")
+}
+
+model SubscriptionInvoice {
+  id            String                    @id @default(uuid()) @db.Uuid
+  tenantId      String                    @db.Uuid
+  subscriptionId String                   @db.Uuid
+  planId        String                    @db.Uuid
+  number        String                    @unique
+  periodStart   DateTime                  @db.Timestamptz(3)
+  periodEnd     DateTime                  @db.Timestamptz(3)
+  amountMinor   Int
+  currency      String                    @default("ETB")
+  status        SubscriptionInvoiceStatus @default(OPEN)
+  dueAt         DateTime?                 @db.Timestamptz(3)
+  paidAt        DateTime?                 @db.Timestamptz(3)
+  createdAt     DateTime                  @default(now()) @db.Timestamptz(3)
+
+  tenant       Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  subscription Subscription       @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  plan         SubscriptionPlan   @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, status])
+  @@map("subscription_invoices")
+}
+
+// ───────────────────────────── ORGANIZATION ─────────────────────────────
+
+model Branch {
+  id        String    @id @default(uuid()) @db.Uuid
+  tenantId  String    @db.Uuid
+  name      String
+  code      String
+  address   String?
+  phone     String?
+  timezone  String?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  tenant               Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  properties           Property[]
+  outlets              Outlet[]
+  departments          Department[]
+  diningTables         DiningTable[]
+  qrCodes              QRCode[]
+  menus                Menu[]
+  kitchenStations      KitchenStation[]
+  orders               Order[]
+  waiterAssignments    WaiterAssignment[]
+  serviceRequests      ServiceRequest[]
+  kitchenTickets       KitchenTicket[]
+  terminals            Terminal[]
+  cashRegisters        CashRegister[]
+  cashShifts           CashShift[]
+  receipts             Receipt[]
+  payments             Payment[]
+  refunds              Refund[]
+  invoices             Invoice[]
+  financialTransactions FinancialTransaction[]
+  expenses             Expense[]
+  reconciliationRecords ReconciliationRecord[]
+  stockLocations       StockLocation[]
+  stockMovements       StockMovement[]
+  purchaseOrders       PurchaseOrder[]
+  goodsReceipts        GoodsReceipt[]
+  employees            Employee[]
+  employeeShifts       EmployeeShift[]
+  attendanceRecords    AttendanceRecord[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, isActive])
+  @@map("branches")
+}
+
+model Property {
+  id           String       @id @default(uuid()) @db.Uuid
+  tenantId     String       @db.Uuid
+  branchId     String       @db.Uuid
+  name         String
+  type         PropertyType @default(HOTEL)
+  address      String?
+  phone        String?
+  starRating   Int?
+  checkInTime  String?      @default("14:00")
+  checkOutTime String?      @default("12:00")
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+  deletedAt    DateTime?    @db.Timestamptz(3)
+
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch             Branch              @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  roomTypes          RoomType[]
+  rooms              Room[]
+  reservations       Reservation[]
+  guestStays         GuestStay[]
+  housekeepingTasks  HousekeepingTask[]
+  maintenanceRequests MaintenanceRequest[]
+
+  @@index([tenantId, branchId])
+  @@map("properties")
+}
+
+model Outlet {
+  id          String     @id @default(uuid()) @db.Uuid
+  tenantId    String     @db.Uuid
+  branchId    String     @db.Uuid
+  name        String
+  type        OutletType @default(RESTAURANT)
+  description String?
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+  deletedAt   DateTime?  @db.Timestamptz(3)
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  diningTables  DiningTable[]
+  menus         Menu[]
+  orders        Order[]
+
+  @@index([tenantId, branchId])
+  @@map("outlets")
+}
+
+model Department {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  branchId    String?   @db.Uuid
+  name        String
+  description String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch    Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employees Employee[]
+
+  @@index([tenantId])
+  @@map("departments")
+}
+
+// ───────────────────────────── IDENTITY & ACCESS ─────────────────────────────
+
+model User {
+  id                  String     @id @default(uuid()) @db.Uuid
+  tenantId            String?    @db.Uuid // null for Platform Super Administrators
+  email               String     @unique
+  phone               String?
+  passwordHash        String
+  firstName           String
+  lastName            String
+  status              UserStatus @default(ACTIVE)
+  isPlatformAdmin     Boolean    @default(false)
+  failedLoginAttempts Int        @default(0)
+  lockedUntil         DateTime?  @db.Timestamptz(3)
+  lastLoginAt         DateTime?  @db.Timestamptz(3)
+  passwordChangedAt   DateTime?  @db.Timestamptz(3)
+  createdAt           DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime   @updatedAt @db.Timestamptz(3)
+  deletedAt           DateTime?  @db.Timestamptz(3)
+
+  tenant                    Tenant?              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  userRoles                 UserRole[]
+  sessions                  Session[]
+  loginAttempts             LoginAttempt[]
+  employee                  Employee?
+  auditLogs                 AuditLog[]
+  waiterOrders              Order[]              @relation("OrderWaiter")
+  createdOrders             Order[]              @relation("OrderCreatedBy")
+  waiterAssignments         WaiterAssignment[]   @relation("WaiterAssignmentWaiter")
+  assignedWaiterAssignments WaiterAssignment[]   @relation("WaiterAssignmentAssignedBy")
+  handledServiceRequests    ServiceRequest[]     @relation("ServiceRequestHandledBy")
+  cashShifts                CashShift[]
+  issuedReceipts            Receipt[]
+  createdPayments           Payment[]            @relation("PaymentCreatedBy")
+  requestedRefunds          Refund[]             @relation("RefundRequestedBy")
+  approvedRefunds           Refund[]             @relation("RefundApprovedBy")
+  createdExpenses           Expense[]            @relation("ExpenseCreatedBy")
+  createdReservations       Reservation[]
+  assignedHousekeepingTasks HousekeepingTask[]   @relation("HousekeepingAssignedTo")
+  assignedMaintenance       MaintenanceRequest[] @relation("MaintenanceAssignedTo")
+  createdStockMovements     StockMovement[]
+  createdPurchaseOrders     PurchaseOrder[]
+  receivedGoodsReceipts     GoodsReceipt[]
+  notifications             Notification[]
+
+  @@index([tenantId, status])
+  @@map("users")
+}
+
+model Role {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String?   @db.Uuid // null for platform-level roles
+  scope       RoleScope @default(TENANT)
+  name        String
+  code        String
+  description String?
+  isSystem    Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  tenant          Tenant?          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique // e.g. "orders:create"
+  module      String
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  rolePermissions RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String @db.Uuid
+  permissionId String @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId     String   @db.Uuid
+  roleId     String   @db.Uuid
+  assignedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  tenantId         String?   @db.Uuid
+  familyId         String    @db.Uuid
+  refreshTokenHash String    @unique
+  userAgent        String?
+  ipAddress        String?
+  expiresAt        DateTime  @db.Timestamptz(3)
+  revokedAt        DateTime? @db.Timestamptz(3)
+  replacedById     String?   @db.Uuid
+  lastUsedAt       DateTime? @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([tenantId])
+  @@map("sessions")
+}
+
+// ───────────────────────────── SECURITY ─────────────────────────────
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String?  @db.Uuid
+  actorUserId String?  @db.Uuid
+  actorType   String   @default("USER") // USER | PLATFORM_ADMIN | GUEST | SYSTEM
+  action      String // e.g. auth.login, order.status_changed
+  entityType  String?
+  entityId    String?
+  before      Json?
+  after       Json?
+  metadata    Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant    Tenant? @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  actorUser User?   @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, entityType, entityId])
+  @@index([actorUserId])
+  @@map("audit_logs")
+}
+
+model LoginAttempt {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String?  @db.Uuid
+  userId        String?  @db.Uuid
+  email         String
+  success       Boolean
+  failureReason String?
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([email, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("login_attempts")
+}
+
+model SecurityEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String?  @db.Uuid
+  userId     String?  @db.Uuid
+  type       String // REFRESH_TOKEN_REUSE, ACCOUNT_LOCKED, LOGIN_FAILED, PERMISSION_DENIED ...
+  severity   String   @default("INFO") // INFO | WARNING | CRITICAL
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, createdAt])
+  @@index([type])
+  @@map("security_events")
+}
+
+model DocumentUpload {
+  id          String       @id @default(uuid()) @db.Uuid
+  tenantId    String       @db.Uuid
+  type        DocumentType @default(OTHER)
+  fileName    String
+  mimeType    String
+  sizeBytes   Int
+  storageKey  String       @unique // object-storage key, never a public path
+  checksum    String?
+  uploadedById String?     @db.Uuid
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, createdAt])
+  @@map("document_uploads")
+}
+
+// ───────────────────────────── RESTAURANT ─────────────────────────────
+
+model DiningTable {
+  id        String      @id @default(uuid()) @db.Uuid
+  tenantId  String      @db.Uuid
+  branchId  String      @db.Uuid
+  outletId  String?     @db.Uuid
+  name      String
+  code      String
+  capacity  Int         @default(4)
+  zone      String?
+  status    TableStatus @default(AVAILABLE)
+  isActive  Boolean     @default(true)
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime    @updatedAt @db.Timestamptz(3)
+  deletedAt DateTime?   @db.Timestamptz(3)
+
+  tenant         Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch         Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  outlet         Outlet?           @relation(fields: [outletId], references: [id], onDelete: SetNull)
+  qrCodes        QRCode[]
+  orders         Order[]
+  waiterAssignments WaiterAssignment[]
+  serviceRequests ServiceRequest[]
+
+  @@unique([branchId, code])
+  @@index([tenantId, status])
+  @@map("dining_tables")
+}
+
+model QRCode {
+  id         String           @id @default(uuid()) @db.Uuid
+  tenantId   String           @db.Uuid
+  branchId   String           @db.Uuid
+  token      String           @unique // cryptographically random, never sequential
+  targetType QRCodeTargetType @default(TABLE)
+  tableId    String?          @db.Uuid
+  roomId     String?          @db.Uuid // relation added by Room model
+  label      String?
+  isActive   Boolean          @default(true)
+  revokedAt  DateTime?        @db.Timestamptz(3)
+  expiresAt  DateTime?        @db.Timestamptz(3)
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime         @updatedAt @db.Timestamptz(3)
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  table         DiningTable?   @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  room          Room?          @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  orders        Order[]
+  serviceRequests ServiceRequest[]
+
+  @@index([tenantId, tableId])
+  @@index([tenantId, roomId])
+  @@map("qr_codes")
+}
+
+model Menu {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  branchId    String    @db.Uuid
+  outletId    String?   @db.Uuid
+  name        String
+  description String?
+  isDefault   Boolean   @default(false)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt   DateTime? @db.Timestamptz(3)
+
+  tenant     Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch     Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  outlet     Outlet?        @relation(fields: [outletId], references: [id], onDelete: SetNull)
+  categories MenuCategory[]
+
+  @@index([tenantId, branchId])
+  @@map("menus")
+}
+
+model MenuCategory {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  menuId      String    @db.Uuid
+  stationId   String?   @db.Uuid
+  name        String
+  description String?
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt   DateTime? @db.Timestamptz(3)
+
+  tenant   Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  menu     Menu           @relation(fields: [menuId], references: [id], onDelete: Restrict)
+  station  KitchenStation? @relation(fields: [stationId], references: [id], onDelete: SetNull)
+  items    MenuItem[]
+
+  @@index([tenantId, menuId, sortOrder])
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  categoryId  String    @db.Uuid
+  name        String
+  description String?
+  imageUrl    String?
+  sku         String?
+  basePriceMinor Int
+  taxRateBps  Int? // null = inherit tenant rate
+  prepMinutes Int?
+  isAvailable Boolean   @default(true)
+  isActive    Boolean   @default(true)
+  dietaryTags String[]  @default([])
+  allergens   String[]  @default([])
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt   DateTime? @db.Timestamptz(3)
+
+  tenant          Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  category        MenuCategory         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants        ItemVariant[]
+  modifierGroups  MenuItemModifierGroup[]
+  orderItems      OrderItem[]
+  recipe          Recipe?
+
+  @@index([tenantId, categoryId, sortOrder])
+  @@index([tenantId, isActive, isAvailable])
+  @@map("menu_items")
+}
+
+model ItemVariant {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  menuItemId     String   @db.Uuid
+  name           String
+  priceMinor     Int? // absolute price override; when null use basePriceMinor + priceDeltaMinor
+  priceDeltaMinor Int     @default(0)
+  isDefault      Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, menuItemId])
+  @@map("item_variants")
+}
+
+model ModifierGroup {
+  id             String                @id @default(uuid()) @db.Uuid
+  tenantId       String                @db.Uuid
+  name           String
+  selectionType  ModifierSelectionType @default(MULTIPLE)
+  isRequired     Boolean               @default(false)
+  minSelections  Int                   @default(0)
+  maxSelections  Int?
+  sortOrder      Int                   @default(0)
+  isActive       Boolean               @default(true)
+  createdAt      DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime              @updatedAt @db.Timestamptz(3)
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  modifiers ItemModifier[]
+  items    MenuItemModifierGroup[]
+
+  @@index([tenantId])
+  @@map("modifier_groups")
+}
+
+model ItemModifier {
+  id              String   @id @default(uuid()) @db.Uuid
+  tenantId        String   @db.Uuid
+  groupId         String   @db.Uuid
+  name            String
+  priceDeltaMinor Int      @default(0)
+  isDefault       Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  group  ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, groupId])
+  @@map("item_modifiers")
+}
+
+model MenuItemModifierGroup {
+  menuItemId String @db.Uuid
+  groupId    String @db.Uuid
+  sortOrder  Int    @default(0)
+
+  menuItem MenuItem      @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  group    ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([menuItemId, groupId])
+  @@map("menu_item_modifier_groups")
+}
+
+// ───────────────────────────── ORDERING ─────────────────────────────
+
+model Order {
+  id                 String      @id @default(uuid()) @db.Uuid
+  tenantId           String      @db.Uuid
+  branchId           String      @db.Uuid
+  outletId           String?     @db.Uuid
+  sequenceNo         Int
+  orderNumber        String // e.g. ORD-000123
+  type               OrderType   @default(DINE_IN)
+  source             OrderSource @default(WAITER)
+  status             OrderStatus @default(PENDING)
+  tableId            String?     @db.Uuid
+  roomId             String?     @db.Uuid
+  guestStayId        String?     @db.Uuid
+  reservationId      String?     @db.Uuid
+  guestId            String?     @db.Uuid
+  guestName          String?
+  guestPhone         String?
+  guestCount         Int?
+  waiterId           String?     @db.Uuid
+  createdById        String?     @db.Uuid
+  qrCodeId           String?     @db.Uuid
+  notes              String?
+  currency           String      @default("ETB")
+  subtotalMinor      Int         @default(0)
+  discountMinor      Int         @default(0)
+  serviceChargeMinor Int         @default(0)
+  taxMinor           Int         @default(0)
+  totalMinor         Int         @default(0)
+  paidMinor          Int         @default(0)
+  refundedMinor      Int         @default(0)
+  discountReason     String?
+  idempotencyKey     String?
+  placedAt           DateTime    @default(now()) @db.Timestamptz(3)
+  confirmedAt        DateTime?   @db.Timestamptz(3)
+  preparingAt        DateTime?   @db.Timestamptz(3)
+  readyAt            DateTime?   @db.Timestamptz(3)
+  servedAt           DateTime?   @db.Timestamptz(3)
+  completedAt        DateTime?   @db.Timestamptz(3)
+  cancelledAt        DateTime?   @db.Timestamptz(3)
+  cancelReason       String?
+  createdAt          DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime    @updatedAt @db.Timestamptz(3)
+
+  tenant            Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch            Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  outlet            Outlet?              @relation(fields: [outletId], references: [id], onDelete: SetNull)
+  table             DiningTable?         @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  room              Room?                @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  guestStay         GuestStay?           @relation(fields: [guestStayId], references: [id], onDelete: SetNull)
+  reservation       Reservation?         @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  guest             Guest?               @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  waiter            User?                @relation("OrderWaiter", fields: [waiterId], references: [id], onDelete: SetNull)
+  createdBy         User?                @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  qrCode            QRCode?              @relation(fields: [qrCodeId], references: [id], onDelete: SetNull)
+  items             OrderItem[]
+  statusHistory     OrderStatusHistory[]
+  waiterAssignments WaiterAssignment[]
+  kitchenTickets    KitchenTicket[]
+  payments          Payment[]
+  paymentAllocations PaymentAllocation[]
+  refunds           Refund[]
+  receipts          Receipt[]
+  serviceRequests   ServiceRequest[]
+
+  @@unique([tenantId, sequenceNo])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, branchId, status])
+  @@index([tenantId, createdAt])
+  @@index([tenantId, tableId, status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                   String          @id @default(uuid()) @db.Uuid
+  tenantId             String          @db.Uuid
+  orderId              String          @db.Uuid
+  menuItemId           String?         @db.Uuid
+  nameSnapshot         String
+  skuSnapshot          String?
+  variantNameSnapshot  String?
+  unitPriceMinor       Int // base unit price snapshot (incl. variant, excl. modifiers)
+  quantity             Int
+  modifiersSnapshot    Json? // [{ modifierId, groupName, name, priceDeltaMinor }]
+  modifiersTotalMinor  Int             @default(0)
+  lineSubtotalMinor    Int // (unitPriceMinor + modifiersTotalMinor) * quantity
+  taxRateBps           Int             @default(0)
+  taxMinor             Int             @default(0)
+  lineTotalMinor       Int // lineSubtotalMinor + taxMinor
+  specialInstructions  String?
+  status               OrderItemStatus @default(PENDING)
+  stationId            String?         @db.Uuid
+  prepMinutes          Int?
+  createdAt            DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime        @updatedAt @db.Timestamptz(3)
+
+  tenant        Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  order         Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem      MenuItem?          @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  station       KitchenStation?    @relation(fields: [stationId], references: [id], onDelete: SetNull)
+  ticketItems   KitchenTicketItem[]
+
+  @@index([tenantId, orderId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id            String       @id @default(uuid()) @db.Uuid
+  tenantId      String       @db.Uuid
+  orderId       String       @db.Uuid
+  fromStatus    OrderStatus?
+  toStatus      OrderStatus
+  changedById   String?      @db.Uuid
+  changedByType String       @default("USER") // USER | GUEST | SYSTEM
+  note          String?
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  order  Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, orderId, createdAt])
+  @@map("order_status_history")
+}
+
+model WaiterAssignment {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @db.Uuid
+  branchId     String    @db.Uuid
+  orderId      String?   @db.Uuid
+  tableId      String?   @db.Uuid
+  waiterId     String    @db.Uuid
+  assignedById String?   @db.Uuid
+  isActive     Boolean   @default(true)
+  assignedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  endedAt      DateTime? @db.Timestamptz(3)
+
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch     Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  order      Order?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  table      DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  waiter     User         @relation("WaiterAssignmentWaiter", fields: [waiterId], references: [id], onDelete: Restrict)
+  assignedBy User?        @relation("WaiterAssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, waiterId, isActive])
+  @@index([tenantId, tableId, isActive])
+  @@map("waiter_assignments")
+}
+
+model ServiceRequest {
+  id            String               @id @default(uuid()) @db.Uuid
+  tenantId      String               @db.Uuid
+  branchId      String               @db.Uuid
+  tableId       String?              @db.Uuid
+  roomId        String?              @db.Uuid
+  orderId       String?              @db.Uuid
+  qrCodeId      String?              @db.Uuid
+  type          ServiceRequestType
+  status        ServiceRequestStatus @default(OPEN)
+  message       String?
+  rating        Int? // 1..5 for FEEDBACK
+  guestLabel    String?
+  handledById   String?              @db.Uuid
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+  acknowledgedAt DateTime?           @db.Timestamptz(3)
+  resolvedAt    DateTime?            @db.Timestamptz(3)
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch      Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  table       DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  room        Room?        @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  order       Order?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  qrCode      QRCode?      @relation(fields: [qrCodeId], references: [id], onDelete: SetNull)
+  handledBy   User?        @relation("ServiceRequestHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, branchId, status])
+  @@index([tenantId, createdAt])
+  @@map("service_requests")
+}
+
+// ───────────────────────────── KITCHEN ─────────────────────────────
+
+model KitchenStation {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  branchId  String   @db.Uuid
+  name      String // Main kitchen, Grill, Bakery, Cold kitchen, Drinks ...
+  code      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch         Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  categories     MenuCategory[]
+  orderItems     OrderItem[]
+  kitchenTickets KitchenTicket[]
+
+  @@unique([branchId, code])
+  @@index([tenantId, branchId])
+  @@map("kitchen_stations")
+}
+
+model KitchenTicket {
+  id           String              @id @default(uuid()) @db.Uuid
+  tenantId     String              @db.Uuid
+  branchId     String              @db.Uuid
+  orderId      String              @db.Uuid
+  stationId    String              @db.Uuid
+  ticketNumber String
+  status       KitchenTicketStatus @default(QUEUED)
+  priority     KitchenPriority     @default(NORMAL)
+  notes        String?
+  dueAt        DateTime?           @db.Timestamptz(3)
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  startedAt    DateTime?           @db.Timestamptz(3)
+  readyAt      DateTime?           @db.Timestamptz(3)
+  completedAt  DateTime?           @db.Timestamptz(3)
+
+  tenant Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  order  Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  station KitchenStation   @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  items  KitchenTicketItem[]
+
+  @@unique([orderId, stationId])
+  @@index([tenantId, branchId, status])
+  @@map("kitchen_tickets")
+}
+
+model KitchenTicketItem {
+  id                  String          @id @default(uuid()) @db.Uuid
+  tenantId            String          @db.Uuid
+  ticketId            String          @db.Uuid
+  orderItemId         String?         @db.Uuid // null once the source line was moved by a bill split
+  nameSnapshot        String
+  quantity            Int
+  modifiersText       String?
+  specialInstructions String?
+  status              OrderItemStatus @default(PENDING)
+  createdAt           DateTime        @default(now()) @db.Timestamptz(3)
+  startedAt           DateTime?       @db.Timestamptz(3)
+  readyAt             DateTime?       @db.Timestamptz(3)
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  ticket    KitchenTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  orderItem OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, ticketId])
+  @@map("kitchen_ticket_items")
+}
+
+// ───────────────────────────── POS & FINANCE ─────────────────────────────
+
+model Terminal {
+  id        String    @id @default(uuid()) @db.Uuid
+  tenantId  String    @db.Uuid
+  branchId  String    @db.Uuid
+  name      String
+  code      String
+  deviceId  String?
+  isActive  Boolean   @default(true)
+  lastSeenAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch   Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  cashShifts CashShift[]
+
+  @@unique([branchId, code])
+  @@map("terminals")
+}
+
+model CashRegister {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  branchId  String   @db.Uuid
+  name      String
+  code      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch    Branch      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  cashShifts CashShift[]
+
+  @@unique([branchId, code])
+  @@map("cash_registers")
+}
+
+model CashShift {
+  id                 String      @id @default(uuid()) @db.Uuid
+  tenantId           String      @db.Uuid
+  branchId           String      @db.Uuid
+  registerId         String      @db.Uuid
+  terminalId         String?     @db.Uuid
+  cashierId          String      @db.Uuid
+  status             ShiftStatus @default(OPEN)
+  openingFloatMinor  Int         @default(0)
+  expectedCashMinor  Int?
+  countedCashMinor   Int?
+  varianceMinor      Int?
+  notes              String?
+  openedAt           DateTime    @default(now()) @db.Timestamptz(3)
+  closedAt           DateTime?   @db.Timestamptz(3)
+
+  tenant                Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch                Branch                 @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  register              CashRegister           @relation(fields: [registerId], references: [id], onDelete: Restrict)
+  terminal              Terminal?              @relation(fields: [terminalId], references: [id], onDelete: SetNull)
+  cashier               User                   @relation(fields: [cashierId], references: [id], onDelete: Restrict)
+  payments              Payment[]
+  refunds               Refund[]
+  receiptRecords        Receipt[]
+  reconciliationRecords ReconciliationRecord[]
+  financialTransactions FinancialTransaction[]
+
+  @@index([tenantId, branchId, status])
+  @@index([tenantId, cashierId, status])
+  @@map("cash_shifts")
+}
+
+model Receipt {
+  id             String      @id @default(uuid()) @db.Uuid
+  tenantId       String      @db.Uuid
+  branchId       String      @db.Uuid
+  orderId        String?     @db.Uuid
+  paymentId      String?     @db.Uuid
+  shiftId        String?     @db.Uuid
+  receiptNumber  String
+  type           ReceiptType @default(PAYMENT)
+  currency       String      @default("ETB")
+  subtotalMinor  Int
+  discountMinor  Int         @default(0)
+  serviceMinor   Int         @default(0)
+  taxMinor       Int         @default(0)
+  totalMinor     Int
+  snapshot       Json // immutable rendered content: [business, items, totals, payments]
+  issuedById     String?     @db.Uuid
+  issuedAt       DateTime    @default(now()) @db.Timestamptz(3)
+
+  tenant  Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch  Branch     @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  order   Order?     @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  payment Payment?   @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  shift   CashShift? @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  issuedBy User?     @relation(fields: [issuedById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, receiptNumber])
+  @@index([tenantId, orderId])
+  @@map("receipts")
+}
+
+model Payment {
+  id                    String            @id @default(uuid()) @db.Uuid
+  tenantId              String            @db.Uuid
+  branchId              String            @db.Uuid
+  orderId               String?           @db.Uuid
+  shiftId               String?           @db.Uuid
+  providerId            String?           @db.Uuid
+  methodKind            PaymentMethodKind
+  status                PaymentStatus     @default(PENDING)
+  amountMinor           Int
+  currency              String            @default("ETB")
+  amountTenderedMinor   Int?
+  changeMinor           Int?
+  reference             String            @unique // internal payment reference, e.g. PAY-...
+  providerTransactionId String?
+  providerReference     String?
+  idempotencyKey        String?
+  verifiedAt            DateTime?         @db.Timestamptz(3)
+  verifiedById          String?           @db.Uuid
+  verifiedSource        String? // webhook | provider_verify | cashier_confirmation
+  failureReason         String?
+  refundedMinor         Int               @default(0)
+  metadata              Json?
+  createdById           String?           @db.Uuid
+  createdAt             DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime          @updatedAt @db.Timestamptz(3)
+
+  tenant          Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch          Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  order           Order?               @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  shift           CashShift?           @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  provider        PaymentProvider?     @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  createdBy       User?                @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  allocations     PaymentAllocation[]
+  refunds         Refund[]
+  receipts        Receipt[]
+  providerEvents  WebhookEvent[]
+
+  @@unique([tenantId, idempotencyKey])
+  @@unique([tenantId, reference])
+  @@index([tenantId, orderId])
+  @@index([tenantId, shiftId])
+  @@index([tenantId, status])
+  @@map("payments")
+}
+
+model PaymentAllocation {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  paymentId   String   @db.Uuid
+  orderId     String   @db.Uuid
+  amountMinor Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, orderId])
+  @@index([tenantId, paymentId])
+  @@map("payment_allocations")
+}
+
+model Refund {
+  id              String       @id @default(uuid()) @db.Uuid
+  tenantId        String       @db.Uuid
+  branchId        String       @db.Uuid
+  paymentId       String       @db.Uuid
+  orderId         String?      @db.Uuid
+  shiftId         String?      @db.Uuid
+  amountMinor     Int
+  currency        String       @default("ETB")
+  reason          String
+  status          RefundStatus @default(PENDING)
+  requestedById   String?      @db.Uuid
+  approvedById    String?      @db.Uuid
+  providerRefundId String?
+  processedAt     DateTime?    @db.Timestamptz(3)
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @db.Timestamptz(3)
+
+  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch      Branch     @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  payment     Payment    @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  order       Order?     @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  shift       CashShift? @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  requestedBy User?      @relation("RefundRequestedBy", fields: [requestedById], references: [id], onDelete: SetNull)
+  approvedBy  User?      @relation("RefundApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, paymentId])
+  @@index([tenantId, status])
+  @@map("refunds")
+}
+
+model Invoice {
+  id             String        @id @default(uuid()) @db.Uuid
+  tenantId       String        @db.Uuid
+  branchId       String?       @db.Uuid
+  reservationId  String?       @db.Uuid
+  guestStayId    String?       @db.Uuid
+  guestId        String?       @db.Uuid
+  number         String
+  customerName   String?
+  customerEmail  String?
+  status         InvoiceStatus @default(DRAFT)
+  currency       String        @default("ETB")
+  subtotalMinor  Int           @default(0)
+  discountMinor  Int           @default(0)
+  serviceMinor   Int           @default(0)
+  taxMinor       Int           @default(0)
+  totalMinor     Int           @default(0)
+  paidMinor      Int           @default(0)
+  notes          String?
+  issuedAt       DateTime?     @db.Timestamptz(3)
+  dueAt          DateTime?     @db.Timestamptz(3)
+  paidAt         DateTime?     @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch      Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  guestStay   GuestStay?   @relation(fields: [guestStayId], references: [id], onDelete: SetNull)
+  guest       Guest?       @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@map("invoices")
+}
+
+model FinancialTransaction {
+  id            String                   @id @default(uuid()) @db.Uuid
+  tenantId      String                   @db.Uuid
+  branchId      String?                  @db.Uuid
+  shiftId       String?                  @db.Uuid
+  type          FinancialTransactionType
+  direction     FinancialDirection
+  amountMinor   Int
+  currency      String                   @default("ETB")
+  referenceType String? // order | payment | refund | expense | subscription_invoice
+  referenceId   String?
+  description   String
+  occurredAt    DateTime                 @default(now()) @db.Timestamptz(3)
+  createdById   String?                  @db.Uuid
+  createdAt     DateTime                 @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  shift  CashShift? @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, occurredAt])
+  @@index([tenantId, type])
+  @@index([tenantId, referenceType, referenceId])
+  @@map("financial_transactions")
+}
+
+model Expense {
+  id           String        @id @default(uuid()) @db.Uuid
+  tenantId     String        @db.Uuid
+  branchId     String?       @db.Uuid
+  category     String
+  description  String
+  amountMinor  Int
+  currency     String        @default("ETB")
+  status       ExpenseStatus @default(RECORDED)
+  expenseDate  DateTime      @db.Date
+  paidFrom     String?
+  receiptDocId String?       @db.Uuid
+  createdById  String?       @db.Uuid
+  approvedById String?       @db.Uuid
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+  deletedAt    DateTime?     @db.Timestamptz(3)
+
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch    Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  createdBy User?   @relation("ExpenseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, expenseDate])
+  @@map("expenses")
+}
+
+model ReconciliationRecord {
+  id             String            @id @default(uuid()) @db.Uuid
+  tenantId       String            @db.Uuid
+  branchId       String            @db.Uuid
+  shiftId        String            @db.Uuid
+  methodKind     PaymentMethodKind
+  expectedMinor  Int
+  countedMinor   Int
+  varianceMinor  Int
+  notes          String?
+  reconciledById String?           @db.Uuid
+  reconciledAt   DateTime          @default(now()) @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch Branch    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  shift  CashShift @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, shiftId])
+  @@map("reconciliation_records")
+}
+
+// ───────────────────────────── HOTEL ─────────────────────────────
+
+model RoomType {
+  id              String    @id @default(uuid()) @db.Uuid
+  tenantId        String    @db.Uuid
+  propertyId      String    @db.Uuid
+  name            String
+  code            String
+  description     String?
+  basePriceMinor  Int
+  capacityAdults  Int       @default(1)
+  capacityChildren Int      @default(0)
+  bedType         String?
+  sizeSqm         Int?
+  amenities       String[]  @default([])
+  imageUrls       String[]  @default([])
+  isActive        Boolean   @default(true)
+  sortOrder       Int       @default(0)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt       DateTime? @db.Timestamptz(3)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  property     Property      @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  rooms        Room[]
+  reservations Reservation[]
+
+  @@unique([propertyId, code])
+  @@index([tenantId])
+  @@map("room_types")
+}
+
+model Room {
+  id         String     @id @default(uuid()) @db.Uuid
+  tenantId   String     @db.Uuid
+  propertyId String     @db.Uuid
+  roomTypeId String     @db.Uuid
+  number     String
+  floor      String?
+  status     RoomStatus @default(AVAILABLE)
+  notes      String?
+  isActive   Boolean    @default(true)
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @db.Timestamptz(3)
+  deletedAt  DateTime?  @db.Timestamptz(3)
+
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  property           Property            @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  roomType           RoomType            @relation(fields: [roomTypeId], references: [id], onDelete: Restrict)
+  qrCodes            QRCode[]
+  reservations       Reservation[]
+  guestStays         GuestStay[]
+  orders             Order[]
+  serviceRequests    ServiceRequest[]
+  housekeepingTasks  HousekeepingTask[]
+  maintenanceRequests MaintenanceRequest[]
+
+  @@unique([propertyId, number])
+  @@index([tenantId, status])
+  @@map("rooms")
+}
+
+model Guest {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  firstName   String
+  lastName    String
+  email       String?
+  phone       String
+  nationality String?
+  idType      String?
+  idNumber    String?
+  address     String?
+  notes       String?
+  vip         Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt   DateTime? @db.Timestamptz(3)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  reservations Reservation[]
+  guestStays   GuestStay[]
+  orders       Order[]
+  invoices     Invoice[]
+
+  @@index([tenantId, phone])
+  @@index([tenantId, email])
+  @@map("guests")
+}
+
+model Reservation {
+  id               String            @id @default(uuid()) @db.Uuid
+  tenantId         String            @db.Uuid
+  propertyId       String            @db.Uuid
+  roomTypeId       String            @db.Uuid
+  roomId           String?           @db.Uuid
+  guestId          String            @db.Uuid
+  confirmationCode String
+  status           ReservationStatus @default(PENDING)
+  checkInDate      DateTime          @db.Date
+  checkOutDate     DateTime          @db.Date
+  adults           Int               @default(1)
+  children         Int               @default(0)
+  nights           Int
+  roomRateMinor    Int
+  totalMinor       Int
+  depositMinor     Int               @default(0)
+  currency         String            @default("ETB")
+  ratePlanName     String?
+  specialRequests  String?
+  source           String            @default("RECEPTION")
+  createdById      String?           @db.Uuid
+  confirmedAt      DateTime?         @db.Timestamptz(3)
+  checkedInAt      DateTime?         @db.Timestamptz(3)
+  checkedOutAt     DateTime?         @db.Timestamptz(3)
+  cancelledAt      DateTime?         @db.Timestamptz(3)
+  cancelReason     String?
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @db.Timestamptz(3)
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  property    Property    @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  roomType    RoomType    @relation(fields: [roomTypeId], references: [id], onDelete: Restrict)
+  room        Room?       @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  guest       Guest       @relation(fields: [guestId], references: [id], onDelete: Restrict)
+  createdBy   User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  guestStay   GuestStay?
+  orders      Order[]
+  invoices    Invoice[]
+
+  @@unique([tenantId, confirmationCode])
+  @@index([tenantId, propertyId, checkInDate, checkOutDate])
+  @@index([tenantId, status])
+  @@map("reservations")
+}
+
+model GuestStay {
+  id                 String         @id @default(uuid()) @db.Uuid
+  tenantId           String         @db.Uuid
+  propertyId         String         @db.Uuid
+  reservationId      String         @unique @db.Uuid
+  guestId            String         @db.Uuid
+  roomId             String         @db.Uuid
+  status             GuestStayStatus @default(IN_HOUSE)
+  checkedInAt        DateTime       @default(now()) @db.Timestamptz(3)
+  expectedCheckOutAt DateTime       @db.Timestamptz(3)
+  checkedOutAt       DateTime?      @db.Timestamptz(3)
+  balanceMinor       Int            @default(0)
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @db.Timestamptz(3)
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  property    Property     @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  reservation Reservation  @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  guest       Guest        @relation(fields: [guestId], references: [id], onDelete: Restrict)
+  room        Room         @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  orders      Order[]
+  invoices    Invoice[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, roomId])
+  @@map("guest_stays")
+}
+
+// ───────────────────────────── HOUSEKEEPING & MAINTENANCE ─────────────────────────────
+
+model HousekeepingTask {
+  id           String                @id @default(uuid()) @db.Uuid
+  tenantId     String                @db.Uuid
+  propertyId   String                @db.Uuid
+  roomId       String                @db.Uuid
+  type         HousekeepingTaskType  @default(CLEANING)
+  status       HousekeepingTaskStatus @default(PENDING)
+  priority     MaintenancePriority   @default(NORMAL)
+  assignedToId String?               @db.Uuid
+  notes        String?
+  dueAt        DateTime?             @db.Timestamptz(3)
+  startedAt    DateTime?             @db.Timestamptz(3)
+  completedAt  DateTime?             @db.Timestamptz(3)
+  createdAt    DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime              @updatedAt @db.Timestamptz(3)
+
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  room       Room     @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  assignedTo User?    @relation("HousekeepingAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
+  @@index([tenantId, roomId])
+  @@map("housekeeping_tasks")
+}
+
+model MaintenanceRequest {
+  id              String              @id @default(uuid()) @db.Uuid
+  tenantId        String              @db.Uuid
+  propertyId      String              @db.Uuid
+  roomId          String?             @db.Uuid
+  assignedToId    String?             @db.Uuid
+  title           String
+  description     String?
+  priority        MaintenancePriority @default(NORMAL)
+  status          MaintenanceStatus   @default(OPEN)
+  resolutionNotes String?
+  resolvedAt      DateTime?           @db.Timestamptz(3)
+  createdAt       DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @db.Timestamptz(3)
+
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  room       Room?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  assignedTo User?    @relation("MaintenanceAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
+  @@map("maintenance_requests")
+}
+
+// ───────────────────────────── INVENTORY & PURCHASING ─────────────────────────────
+
+model Ingredient {
+  id              String    @id @default(uuid()) @db.Uuid
+  tenantId        String    @db.Uuid
+  name            String
+  sku             String?
+  unit            String // g | ml | pcs | kg | l ...
+  category        String?
+  currentCostMinor Int? // cost per base unit in minor units
+  reorderLevelQty Decimal?  @db.Decimal(18, 6)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt       DateTime? @db.Timestamptz(3)
+
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  stockBalances     StockBalance[]
+  stockMovements    StockMovement[]
+  recipeItems       RecipeItem[]
+  purchaseOrderItems PurchaseOrderItem[]
+  goodsReceiptItems GoodsReceiptItem[]
+
+  @@index([tenantId, name])
+  @@map("ingredients")
+}
+
+model StockLocation {
+  id        String           @id @default(uuid()) @db.Uuid
+  tenantId  String           @db.Uuid
+  branchId  String           @db.Uuid
+  name      String
+  type      StockLocationType @default(MAIN_STORE)
+  isActive  Boolean          @default(true)
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
+
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch          Branch          @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  stockBalances   StockBalance[]
+  stockMovements  StockMovement[]
+  goodsReceipts   GoodsReceipt[]
+
+  @@unique([branchId, name])
+  @@index([tenantId])
+  @@map("stock_locations")
+}
+
+model StockBalance {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  locationId   String   @db.Uuid
+  ingredientId String   @db.Uuid
+  quantity     Decimal  @default(0) @db.Decimal(18, 6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  location   StockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  ingredient Ingredient   @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([locationId, ingredientId])
+  @@index([tenantId, ingredientId])
+  @@map("stock_balances")
+}
+
+model StockMovement {
+  id             String            @id @default(uuid()) @db.Uuid
+  tenantId       String            @db.Uuid
+  branchId       String            @db.Uuid
+  locationId     String            @db.Uuid
+  ingredientId   String            @db.Uuid
+  type           StockMovementType
+  quantity       Decimal           @db.Decimal(18, 6) // signed: + in, - out
+  unitCostMinor  Int?
+  totalCostMinor Int?
+  balanceAfter   Decimal?          @db.Decimal(18, 6)
+  referenceType  String? // order | goods_receipt | waste | adjustment | transfer
+  referenceId    String?
+  reason         String?
+  notes          String?
+  expiredAt      DateTime?         @db.Timestamptz(3)
+  createdById    String?           @db.Uuid
+  occurredAt     DateTime          @default(now()) @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+
+  tenant     Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch     Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  location   StockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  ingredient Ingredient    @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  createdBy  User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, ingredientId, occurredAt])
+  @@index([tenantId, referenceType, referenceId])
+  @@map("stock_movements")
+}
+
+model Recipe {
+  id        String    @id @default(uuid()) @db.Uuid
+  tenantId  String    @db.Uuid
+  menuItemId String   @unique @db.Uuid
+  name      String
+  yieldQty  Decimal   @default(1) @db.Decimal(18, 6)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  menuItem MenuItem     @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  items    RecipeItem[]
+
+  @@index([tenantId])
+  @@map("recipes")
+}
+
+model RecipeItem {
+  id           String  @id @default(uuid()) @db.Uuid
+  tenantId     String  @db.Uuid
+  recipeId     String  @db.Uuid
+  ingredientId String  @db.Uuid
+  quantity     Decimal @db.Decimal(18, 6)
+  unit         String
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([recipeId, ingredientId])
+  @@map("recipe_items")
+}
+
+model Supplier {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  name        String
+  contactName String?
+  phone       String?
+  email       String?
+  address     String?
+  tinNumber   String?
+  notes       String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt   DateTime? @db.Timestamptz(3)
+
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  purchaseOrders PurchaseOrder[]
+  goodsReceipts  GoodsReceipt[]
+
+  @@index([tenantId, name])
+  @@map("suppliers")
+}
+
+model PurchaseOrder {
+  id          String              @id @default(uuid()) @db.Uuid
+  tenantId    String              @db.Uuid
+  branchId    String              @db.Uuid
+  supplierId  String              @db.Uuid
+  orderNumber String
+  status      PurchaseOrderStatus @default(DRAFT)
+  subtotalMinor Int               @default(0)
+  taxMinor    Int                 @default(0)
+  totalMinor  Int                 @default(0)
+  currency    String              @default("ETB")
+  notes       String?
+  orderedAt   DateTime?           @db.Timestamptz(3)
+  expectedAt  DateTime?           @db.Timestamptz(3)
+  createdById String?             @db.Uuid
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(3)
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch       Branch              @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  supplier     Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  createdBy    User?               @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  items        PurchaseOrderItem[]
+  goodsReceipts GoodsReceipt[]
+
+  @@unique([tenantId, orderNumber])
+  @@index([tenantId, status])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id               String  @id @default(uuid()) @db.Uuid
+  tenantId         String  @db.Uuid
+  purchaseOrderId  String  @db.Uuid
+  ingredientId     String  @db.Uuid
+  quantity         Decimal @db.Decimal(18, 6)
+  unit             String
+  unitCostMinor    Int
+  totalMinor       Int
+  receivedQty      Decimal @default(0) @db.Decimal(18, 6)
+
+  tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  ingredient    Ingredient    @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  receiptItems  GoodsReceiptItem[]
+
+  @@index([tenantId, purchaseOrderId])
+  @@map("purchase_order_items")
+}
+
+model GoodsReceipt {
+  id               String   @id @default(uuid()) @db.Uuid
+  tenantId         String   @db.Uuid
+  branchId         String   @db.Uuid
+  purchaseOrderId  String?  @db.Uuid
+  supplierId       String?  @db.Uuid
+  locationId       String   @db.Uuid
+  receiptNumber    String
+  totalMinor       Int      @default(0)
+  currency         String   @default("ETB")
+  notes            String?
+  receivedById     String?  @db.Uuid
+  receivedAt       DateTime @default(now()) @db.Timestamptz(3)
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant        Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch        Branch              @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  purchaseOrder PurchaseOrder?      @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+  supplier      Supplier?           @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  location      StockLocation       @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  receivedBy    User?               @relation(fields: [receivedById], references: [id], onDelete: SetNull)
+  items         GoodsReceiptItem[]
+
+  @@unique([tenantId, receiptNumber])
+  @@index([tenantId, branchId])
+  @@map("goods_receipts")
+}
+
+model GoodsReceiptItem {
+  id                String    @id @default(uuid()) @db.Uuid
+  tenantId          String    @db.Uuid
+  goodsReceiptId    String    @db.Uuid
+  ingredientId      String    @db.Uuid
+  purchaseOrderItemId String?  @db.Uuid
+  quantity          Decimal   @db.Decimal(18, 6)
+  unitCostMinor     Int
+  totalMinor        Int
+  batchNumber       String?
+  expiryDate        DateTime? @db.Date
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  goodsReceipt      GoodsReceipt       @relation(fields: [goodsReceiptId], references: [id], onDelete: Cascade)
+  ingredient        Ingredient         @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  purchaseOrderItem PurchaseOrderItem? @relation(fields: [purchaseOrderItemId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, goodsReceiptId])
+  @@index([tenantId, expiryDate])
+  @@map("goods_receipt_items")
+}
+
+// ───────────────────────────── EMPLOYEES ─────────────────────────────
+
+model Employee {
+  id            String         @id @default(uuid()) @db.Uuid
+  tenantId      String         @db.Uuid
+  branchId      String?        @db.Uuid
+  userId        String?        @unique @db.Uuid
+  departmentId  String?        @db.Uuid
+  employeeCode  String
+  firstName     String
+  lastName      String
+  phone         String?
+  email         String?
+  position      String?
+  employmentType String        @default("FULL_TIME")
+  hireDate      DateTime       @db.Date
+  terminationDate DateTime?    @db.Date
+  status        EmployeeStatus @default(ACTIVE)
+  notes         String?
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  deletedAt     DateTime?      @db.Timestamptz(3)
+
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch          Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department      Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  shifts          EmployeeShift[]
+  attendanceRecords AttendanceRecord[]
+
+  @@unique([tenantId, employeeCode])
+  @@index([tenantId, status])
+  @@map("employees")
+}
+
+model EmployeeShift {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  branchId   String?  @db.Uuid
+  employeeId String   @db.Uuid
+  startsAt   DateTime @db.Timestamptz(3)
+  endsAt     DateTime @db.Timestamptz(3)
+  position   String?
+  notes      String?
+  createdById String? @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch   Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  attendanceRecords AttendanceRecord[]
+
+  @@index([tenantId, employeeId, startsAt])
+  @@map("employee_shifts")
+}
+
+model AttendanceRecord {
+  id           String           @id @default(uuid()) @db.Uuid
+  tenantId     String           @db.Uuid
+  branchId     String?          @db.Uuid
+  employeeId   String           @db.Uuid
+  shiftId      String?          @db.Uuid
+  workDate     DateTime         @db.Date
+  clockInAt    DateTime?        @db.Timestamptz(3)
+  clockOutAt   DateTime?        @db.Timestamptz(3)
+  status       AttendanceStatus @default(PRESENT)
+  minutesLate  Int?
+  notes        String?
+  recordedById String?          @db.Uuid
+  createdAt    DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime         @updatedAt @db.Timestamptz(3)
+
+  tenant   Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch   Branch?        @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employee Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shift    EmployeeShift? @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+
+  @@unique([employeeId, workDate])
+  @@index([tenantId, workDate])
+  @@map("attendance_records")
+}
+
+// ───────────────────────────── INTEGRATIONS & NOTIFICATIONS ─────────────────────────────
+
+model PaymentProvider {
+  id                   String              @id @default(uuid()) @db.Uuid
+  tenantId             String?             @db.Uuid
+  code                 String // TELEBIRR | CBE_BIRR | BANK_TRANSFER | CARD | CHAPA ...
+  name                 String
+  kind                 PaymentProviderKind
+  isEnabled            Boolean             @default(false)
+  isConnected         Boolean             @default(false) // true only after live credentials verified
+  credentialsEncrypted String? // AES-256-GCM ciphertext; never returned by any API
+  webhookSecretHash    String?
+  webhookKey           String?             @unique // opaque key embedded in the tenant's webhook URL
+  config               Json?
+  lastVerifiedAt       DateTime?           @db.Timestamptz(3)
+  createdAt            DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime            @updatedAt @db.Timestamptz(3)
+
+  tenant         Tenant?        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  payments       Payment[]
+  webhookEvents  WebhookEvent[]
+
+  @@unique([tenantId, code])
+  @@map("payment_providers")
+}
+
+model WebhookEvent {
+  id             String        @id @default(uuid()) @db.Uuid
+  tenantId       String?       @db.Uuid
+  providerId     String?       @db.Uuid
+  paymentId      String?       @db.Uuid
+  providerCode   String
+  eventId        String?
+  eventType      String
+  payload        Json
+  signatureValid Boolean       @default(false)
+  status         WebhookStatus @default(RECEIVED)
+  error          String?
+  receivedAt     DateTime      @default(now()) @db.Timestamptz(3)
+  processedAt    DateTime?     @db.Timestamptz(3)
+
+  tenant   Tenant?         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  provider PaymentProvider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  payment  Payment?        @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@unique([providerCode, eventId])
+  @@index([tenantId, status])
+  @@map("webhook_events")
+}
+
+model Notification {
+  id          String              @id @default(uuid()) @db.Uuid
+  tenantId    String              @db.Uuid
+  userId      String?             @db.Uuid // null = broadcast to tenant roles
+  type        String // order.ready, inventory.low_stock, reservation.created ...
+  title       String
+  body        String?
+  payload     Json?
+  readAt      DateTime?           @db.Timestamptz(3)
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationLog {
+  id           String              @id @default(uuid()) @db.Uuid
+  tenantId     String?             @db.Uuid
+  userId       String?             @db.Uuid
+  channel      NotificationChannel
+  title        String
+  body         String?
+  payload      Json?
+  status       NotificationStatus  @default(QUEUED)
+  relatedType  String?
+  relatedId    String?
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  sentAt       DateTime?           @db.Timestamptz(3)
+  readAt       DateTime?           @db.Timestamptz(3)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, createdAt])
+  @@map("notification_logs")
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AUREVIA</string>
+    <string name="tagline">Hospitality, beautifully connected.</string>
+    <string name="sync_badge_online">Online</string>
+    <string name="sync_badge_offline">Offline</string>
+</resources>
