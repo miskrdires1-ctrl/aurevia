@@ -1,14 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, ApiError } from '@/lib/api';
+import { api, apiBlob, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { bpsToPercent, formatDate, formatMinor } from '@/lib/format';
 import {
   FINANCE_STATUS_TONE,
   methodLabel,
   newIdempotencyKey,
+  PAYMENT_REQUEST_STATUS_LABEL,
   type BillDetail,
+  type PaymentRequestRow,
   type PaymentRow,
   type ProviderInfo,
 } from '@/lib/finance';
@@ -17,10 +19,76 @@ import { Modal } from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 import { ErrorState, Field, SkeletonRows, Spinner } from '@/components/ui';
 
-type Mode = 'detail' | 'pay' | 'discount' | 'split';
+type Mode = 'detail' | 'pay' | 'discount' | 'split' | 'receive';
 
 function StatusPill({ status }: { status: string }) {
   return <span className={`badge ${FINANCE_STATUS_TONE[status] ?? 'badge-neutral'}`}>{label(status)}</span>;
+}
+
+function personName(p: { firstName: string; lastName: string } | null | undefined): string | null {
+  return p ? `${p.firstName} ${p.lastName}`.trim() : null;
+}
+
+/** Loads a payment proof photo through the authenticated API and shows it as a thumbnail with click-to-zoom. */
+function ProofImage({ requestId, caption }: { requestId: string; caption?: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [zoom, setZoom] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+    setUrl(null);
+    setFailed(false);
+    apiBlob(`/payment-requests/${requestId}/proof`)
+      .then((blob) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setUrl(objectUrl);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [requestId]);
+
+  if (failed) return <p className="text-xs" style={{ color: 'var(--danger)' }}>The proof photo could not be loaded.</p>;
+  if (!url) {
+    return (
+      <div className="flex h-24 w-24 items-center justify-center rounded-lg border border-line bg-surface-2">
+        <Spinner size={16} />
+      </div>
+    );
+  }
+  return (
+    <>
+      <button type="button" className="block overflow-hidden rounded-lg border border-line" onClick={() => setZoom(true)} aria-label="Enlarge transaction photo">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt={caption ?? 'Transaction proof photo'} className="h-24 w-24 object-cover" />
+      </button>
+      {zoom && (
+        <div
+          className="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-3 bg-black/85 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Transaction proof photo"
+          onClick={() => setZoom(false)}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt={caption ?? 'Transaction proof photo'} className="max-h-[80vh] max-w-full rounded-lg object-contain" />
+          <div className="flex items-center gap-3">
+            {caption && <span className="text-xs text-white/80">{caption}</span>}
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setZoom(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
 
 interface BillPanelProps {
@@ -67,6 +135,35 @@ export function BillPanel({ orderId, currency, onClose, onChanged, onOpenReceipt
   const [splitError, setSplitError] = useState<string | null>(null);
   const [splitting, setSplitting] = useState(false);
 
+  // Guest payment requests (Telebirr / BOA / CBE Birr / bank transfer sent to the guest's table)
+  const canVerifyPayment = hasPermission('payments:verify');
+  const [requests, setRequests] = useState<PaymentRequestRow[] | null>(null);
+  const [reqError, setReqError] = useState<string | null>(null);
+  const [reqBusy, setReqBusy] = useState<string | null>(null);
+  const [reqNote, setReqNote] = useState('');
+  const [receiveTarget, setReceiveTarget] = useState<PaymentRequestRow | null>(null);
+  const [recvMethod, setRecvMethod] = useState('');
+  const [recvRef, setRecvRef] = useState('');
+  const [recvNote, setRecvNote] = useState('');
+  const [recvError, setRecvError] = useState<string | null>(null);
+  const [receiving, setReceiving] = useState(false);
+
+  const loadRequests = useCallback(
+    (silent = false) => {
+      if (!orderId) return;
+      if (!silent) setReqError(null);
+      api<{ total: number; rows: PaymentRequestRow[] }>('/payment-requests', { query: { orderId, pageSize: 10 } })
+        .then((res) => {
+          setRequests(res.rows);
+          setReqError(null);
+        })
+        .catch((err) => {
+          if (!silent) setReqError(err instanceof ApiError ? err.message : 'Unable to load payment requests');
+        });
+    },
+    [orderId],
+  );
+
   const load = useCallback(() => {
     if (!orderId) return;
     setLoading(true);
@@ -85,8 +182,20 @@ export function BillPanel({ orderId, currency, onClose, onChanged, onOpenReceipt
     setPayError(null);
     setDiscountError(null);
     setSplitError(null);
+    setRequests(null);
+    setReqNote('');
+    setReceiveTarget(null);
+    setRecvError(null);
     load();
-  }, [orderId, load]);
+    loadRequests();
+  }, [orderId, load, loadRequests]);
+
+  // Keep the guest payment state fresh while the bill panel is open (e.g. the waiter uploads the transaction photo).
+  useEffect(() => {
+    if (!orderId) return;
+    const t = setInterval(() => loadRequests(true), 8000);
+    return () => clearInterval(t);
+  }, [orderId, loadRequests]);
 
   const reload = useCallback(() => {
     if (!orderId) return;
@@ -276,6 +385,85 @@ export function BillPanel({ orderId, currency, onClose, onChanged, onOpenReceipt
     }
   };
 
+  // ── Guest payment requests ─────────────────────────────────────────────────
+  const latestRequest = useMemo(() => {
+    if (!requests || requests.length === 0) return null;
+    return requests.find((r) => r.status !== 'CANCELLED') ?? requests[0];
+  }, [requests]);
+
+  const sendGuestRequest = async () => {
+    if (!bill) return;
+    setReqBusy('send');
+    try {
+      const created = await api<PaymentRequestRow>('/payment-requests', {
+        method: 'POST',
+        body: { orderId: bill.id, ...(reqNote.trim() ? { note: reqNote.trim() } : {}) },
+      });
+      setReqNote('');
+      toast.success(`Payment request for ${formatMinor(created.amountMinor, created.currency)} sent to the guest's table`);
+      loadRequests();
+      onChanged();
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Unable to send the payment request');
+    } finally {
+      setReqBusy(null);
+    }
+  };
+
+  const cancelGuestRequest = async (id: string) => {
+    setReqBusy(`cancel:${id}`);
+    try {
+      await api(`/payment-requests/${id}/cancel`, { method: 'POST', body: {} });
+      toast.info('Payment request cancelled');
+      loadRequests();
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Unable to cancel the payment request');
+    } finally {
+      setReqBusy(null);
+    }
+  };
+
+  const openReceive = (req: PaymentRequestRow) => {
+    setReceiveTarget(req);
+    setRecvMethod(req.channels[0]?.code ?? '');
+    setRecvRef('');
+    setRecvNote('');
+    setRecvError(null);
+    setMode('receive');
+  };
+
+  const submitReceive = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bill || !receiveTarget) return;
+    setRecvError(null);
+    if (!recvMethod) {
+      setRecvError('Choose the account the guest paid into');
+      return;
+    }
+    const transactionRef = recvRef.trim();
+    if (transactionRef.length < 2) {
+      setRecvError('Enter the transaction reference from the guest’s payment confirmation (at least 2 characters)');
+      return;
+    }
+    setReceiving(true);
+    try {
+      const updated = await api<PaymentRequestRow>(`/payment-requests/${receiveTarget.id}/receive`, {
+        method: 'POST',
+        body: { methodKind: recvMethod, transactionRef, ...(recvNote.trim() ? { note: recvNote.trim() } : {}) },
+      });
+      toast.success(`Money received — ${formatMinor(updated.amountMinor, updated.currency)} recorded via ${methodLabel(recvMethod)}${updated.payment ? ` (${updated.payment.reference})` : ''}`);
+      setReceiveTarget(null);
+      setMode('detail');
+      reload();
+      loadRequests();
+      onChanged();
+    } catch (err) {
+      setRecvError(err instanceof ApiError ? err.message : 'Unable to mark the money as received');
+    } finally {
+      setReceiving(false);
+    }
+  };
+
   const close = () => {
     onClose();
   };
@@ -284,11 +472,13 @@ export function BillPanel({ orderId, currency, onClose, onChanged, onOpenReceipt
     ? 'Bill'
     : mode === 'pay'
       ? `Take payment · ${bill.orderNumber}`
-      : mode === 'discount'
-        ? `Discount · ${bill.orderNumber}`
-        : mode === 'split'
-          ? `Split bill · ${bill.orderNumber}`
-          : `Bill ${bill.orderNumber}`;
+      : mode === 'receive'
+        ? `Mark money received · ${bill.orderNumber}`
+        : mode === 'discount'
+          ? `Discount · ${bill.orderNumber}`
+          : mode === 'split'
+            ? `Split bill · ${bill.orderNumber}`
+            : `Bill ${bill.orderNumber}`;
 
   const description = bill
     ? `${orderTypeLabel(bill.type)}${bill.table ? ` · ${bill.table.name}` : ''}${bill.guestName ? ` · ${bill.guestName}` : ''} · ${bill.branch.name}`
@@ -306,6 +496,21 @@ export function BillPanel({ orderId, currency, onClose, onChanged, onOpenReceipt
             {paying ? 'Recording…' : 'Record payment'}
           </button>
         )}
+      </>
+    ) : mode === 'receive' ? (
+      <>
+        <button type="button" className="btn btn-ghost" onClick={() => setMode('detail')} disabled={receiving}>
+          Back
+        </button>
+        <button
+          type="submit"
+          form="pos-receive-form"
+          className="btn btn-gold"
+          disabled={receiving || !receiveTarget || !recvMethod || recvRef.trim().length < 2 || (bill ? bill.dueMinor !== receiveTarget.amountMinor : true)}
+        >
+          {receiving ? <Spinner size={16} /> : null}
+          {receiving ? 'Recording…' : 'Confirm money received'}
+        </button>
       </>
     ) : mode === 'discount' ? (
       <>
@@ -504,6 +709,70 @@ export function BillPanel({ orderId, currency, onClose, onChanged, onOpenReceipt
             )}
           </form>
         )
+      ) : mode === 'receive' && receiveTarget ? (
+        <form id="pos-receive-form" onSubmit={submitReceive} className="space-y-4">
+          <div className="rounded-xl border border-line bg-surface-2 p-3.5 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-ink-2">Requested amount</span>
+              <span className="tabular text-lg font-extrabold">{formatMinor(receiveTarget.amountMinor, receiveTarget.currency)}</span>
+            </div>
+            <p className="mt-1 text-xs text-ink-2">
+              Sent {formatDate(receiveTarget.sentAt, true)}
+              {receiveTarget.requestedBy ? ` by ${personName(receiveTarget.requestedBy)}` : ''}. Confirm only after the money is visible in the account below.
+            </p>
+            {receiveTarget.note && <p className="mt-1 text-xs italic text-ink-2">Note to guest: “{receiveTarget.note}”</p>}
+          </div>
+
+          {bill.dueMinor !== receiveTarget.amountMinor && (
+            <p role="alert" className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--gold)' }}>
+              The balance due on this bill is now {formatMinor(bill.dueMinor, bill.currency)} but the guest was asked for{' '}
+              {formatMinor(receiveTarget.amountMinor, receiveTarget.currency)}. Go back and send a new payment request for the current balance.
+            </p>
+          )}
+
+          <Field label="Where the guest sent the money" htmlFor="recv-method">
+            {receiveTarget.channels.length === 0 ? (
+              <p className="text-sm text-ink-2">This request has no payment accounts attached.</p>
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2" id="recv-method">
+                {receiveTarget.channels.map((ch) => (
+                  <button
+                    key={ch.code}
+                    type="button"
+                    onClick={() => {
+                      setRecvMethod(ch.code);
+                      setRecvError(null);
+                    }}
+                    aria-pressed={recvMethod === ch.code}
+                    className={`rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+                      recvMethod === ch.code ? 'border-[var(--gold)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)]' : 'border-line hover:border-[var(--gold)]'
+                    }`}
+                  >
+                    <span className="block font-semibold">{ch.bankName ?? ch.label}</span>
+                    <span className="block font-mono text-xs">{ch.accountNumber}</span>
+                    <span className="block text-[11px] text-ink-2">{ch.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </Field>
+
+          <Field label="Transaction reference" htmlFor="recv-ref" hint="From the guest's confirmation SMS or bank slip — recorded on the payment for auditing.">
+            <input id="recv-ref" className="input" autoComplete="off" maxLength={120} value={recvRef} onChange={(e) => setRecvRef(e.target.value)} placeholder="e.g. Telebirr TX 1234567890" disabled={receiving} />
+          </Field>
+          <Field label="Note (optional)" htmlFor="recv-note">
+            <input id="recv-note" className="input" autoComplete="off" maxLength={240} value={recvNote} onChange={(e) => setRecvNote(e.target.value)} disabled={receiving} />
+          </Field>
+          <p className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs text-ink-2">
+            Marking the money received records a real payment for{' '}
+            <strong className="tabular">{formatMinor(receiveTarget.amountMinor, receiveTarget.currency)}</strong> and issues a receipt. Your waiter will then photograph the guest&apos;s transaction and send it to you as proof.
+          </p>
+          {recvError && (
+            <p role="alert" className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}>
+              {recvError}
+            </p>
+          )}
+        </form>
       ) : mode === 'discount' ? (
         <form
           id="pos-discount-form"
@@ -696,6 +965,193 @@ export function BillPanel({ orderId, currency, onClose, onChanged, onOpenReceipt
                 {formatMinor(bill.dueMinor, bill.currency)}
               </span>
             </div>
+          </div>
+
+          {/* Guest payment request (Telebirr / BOA / CBE Birr / bank transfer) */}
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold">Guest payment request</h3>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => loadRequests()} disabled={reqBusy !== null}>
+                Refresh
+              </button>
+            </div>
+            {reqError ? (
+              <p role="alert" className="rounded-xl border px-3 py-2 text-xs" style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}>
+                {reqError}{' '}
+                <button type="button" className="link" onClick={() => loadRequests()}>
+                  Retry
+                </button>
+              </p>
+            ) : requests === null ? (
+              <div className="flex items-center gap-2 rounded-xl border border-dashed border-line px-4 py-4 text-xs text-ink-2">
+                <Spinner size={14} /> Loading payment requests…
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {latestRequest ? (
+                  <div className="rounded-xl border border-line p-3.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="tabular text-base font-extrabold">{formatMinor(latestRequest.amountMinor, latestRequest.currency)}</span>
+                      <span className={`badge ${FINANCE_STATUS_TONE[latestRequest.status] ?? 'badge-neutral'}`}>{PAYMENT_REQUEST_STATUS_LABEL[latestRequest.status]}</span>
+                      <span className="ml-auto text-xs text-ink-2">
+                        Sent {formatDate(latestRequest.sentAt, true)}
+                        {latestRequest.requestedBy ? ` · ${personName(latestRequest.requestedBy)}` : ''}
+                      </span>
+                    </div>
+
+                    {(latestRequest.status === 'SENT' || latestRequest.status === 'PROOF_SUBMITTED') && (
+                      <>
+                        <p className="mt-2 text-xs text-ink-2">The guest can see these account numbers on their phone:</p>
+                        {latestRequest.channels.length === 0 ? (
+                          <p className="mt-1.5 rounded-lg border border-dashed border-line px-3 py-2 text-xs text-ink-2">No Telebirr, BOA, CBE Birr or bank account numbers are configured yet.</p>
+                        ) : (
+                          <ul className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
+                            {latestRequest.channels.map((ch) => (
+                              <li key={ch.code} className="rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-xs">
+                                <span className="block font-semibold">{ch.bankName ?? ch.label}</span>
+                                <span className="block font-mono text-sm font-bold">{ch.accountNumber}</span>
+                                <span className="block text-ink-2">
+                                  {ch.label}
+                                  {ch.accountName ? ` · ${ch.accountName}` : ''}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {latestRequest.note && <p className="mt-1.5 text-xs italic text-ink-2">Note to guest: “{latestRequest.note}”</p>}
+                        {latestRequest.status === 'PROOF_SUBMITTED' && (
+                          <div className="mt-2.5 flex items-start gap-3">
+                            <ProofImage requestId={latestRequest.id} caption="Transaction photo from the waiter" />
+                            <p className="text-xs text-ink-2">
+                              The waiter photographed the guest&apos;s transaction. Check the photo against the account, then confirm the money was received.
+                            </p>
+                          </div>
+                        )}
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {canVerifyPayment && (
+                            <button type="button" className="btn btn-gold btn-sm" onClick={() => openReceive(latestRequest)}>
+                              Mark money received
+                            </button>
+                          )}
+                          {canTakePayment && (
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => cancelGuestRequest(latestRequest.id)} disabled={reqBusy !== null}>
+                              {reqBusy === `cancel:${latestRequest.id}` ? 'Cancelling…' : 'Cancel request'}
+                            </button>
+                          )}
+                          {!canVerifyPayment && !canTakePayment && (
+                            <p className="text-xs text-ink-2">A cashier sends payment requests and marks the money received; the waiter sends the transaction photo from the AUREVIA mobile app.</p>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                    {latestRequest.status === 'RECEIVED' && (
+                      <>
+                        <p className="mt-2 text-xs text-ink-2">
+                          Money marked received
+                          {latestRequest.receivedBy ? ` by ${personName(latestRequest.receivedBy)}` : ''}
+                          {latestRequest.receivedAt ? ` at ${formatDate(latestRequest.receivedAt, true)}` : ''}.
+                          {latestRequest.payment
+                            ? ` Payment ${latestRequest.payment.reference} · ${methodLabel(latestRequest.payment.methodKind)}${latestRequest.payment.providerReference ? ` · ref ${latestRequest.payment.providerReference}` : ''}.`
+                            : ''}
+                        </p>
+                        {latestRequest.receiveNote && <p className="mt-1 text-xs italic text-ink-2">“{latestRequest.receiveNote}”</p>}
+                        <p className="mt-2 rounded-lg bg-surface-2 px-2.5 py-1.5 text-xs text-ink-2">
+                          Waiting for the waiter to photograph the guest&apos;s transaction and send it as proof.
+                        </p>
+                        {latestRequest.hasProof && (
+                          <div className="mt-2.5">
+                            <ProofImage requestId={latestRequest.id} caption="Transaction photo from the waiter" />
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {latestRequest.status === 'COMPLETED' && (
+                      <>
+                        <p className="mt-2 text-xs text-ink-2">
+                          {latestRequest.payment
+                            ? `${methodLabel(latestRequest.payment.methodKind)} payment ${latestRequest.payment.reference}${latestRequest.payment.providerReference ? ` · ref ${latestRequest.payment.providerReference}` : ''}`
+                            : 'Payment recorded'}
+                          {latestRequest.receivedBy ? ` · received by ${personName(latestRequest.receivedBy)}` : ''}
+                          {latestRequest.receivedAt ? ` · ${formatDate(latestRequest.receivedAt, true)}` : ''}.
+                        </p>
+                        {latestRequest.receiveNote && <p className="mt-1 text-xs italic text-ink-2">“{latestRequest.receiveNote}”</p>}
+                        {latestRequest.hasProof ? (
+                          <div className="mt-2.5 flex items-start gap-3">
+                            <ProofImage requestId={latestRequest.id} caption="Transaction photo from the waiter" />
+                            <p className="text-xs text-ink-2">
+                              Transaction photo sent by the waiter
+                              {latestRequest.proofUploadedBy ? ` (${personName(latestRequest.proofUploadedBy)})` : ''}
+                              {latestRequest.proofUploadedAt ? ` on ${formatDate(latestRequest.proofUploadedAt, true)}` : ''}. Tap the photo to enlarge.
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="mt-2 rounded-lg bg-surface-2 px-2.5 py-1.5 text-xs text-ink-2">No transaction photo is on file for this request.</p>
+                        )}
+                      </>
+                    )}
+
+                    {latestRequest.status === 'CANCELLED' && (
+                      <p className="mt-2 text-xs text-ink-2">
+                        This request was cancelled{latestRequest.cancelReason ? ` — ${latestRequest.cancelReason}` : ''}.{bill.dueMinor > 0 ? ' Send a new request for the current balance.' : ''}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-xs text-ink-2">
+                    No payment request has been sent to the guest yet.
+                    {bill.dueMinor > 0 && !canTakePayment ? ' A cashier sends the bill with the Telebirr, BOA, CBE Birr or bank account numbers to the guest.' : ''}
+                  </p>
+                )}
+
+                {bill.dueMinor > 0 && bill.status !== 'CANCELLED' && canTakePayment && latestRequest?.status !== 'SENT' && latestRequest?.status !== 'PROOF_SUBMITTED' && (
+                  <div className="rounded-xl border border-line bg-surface-2 p-3.5">
+                    <p className="text-sm font-semibold">Send the bill to the guest — {formatMinor(bill.dueMinor, bill.currency)}</p>
+                    <p className="mt-0.5 text-xs text-ink-2">
+                      The guest sees your Telebirr, BOA, CBE Birr and bank account numbers on their phone with this exact amount, and can pay right away.
+                    </p>
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        className="input flex-1"
+                        maxLength={240}
+                        placeholder="Note for the guest (optional)"
+                        aria-label="Note for the guest"
+                        value={reqNote}
+                        onChange={(e) => setReqNote(e.target.value)}
+                        disabled={reqBusy !== null}
+                      />
+                      <button type="button" className="btn btn-gold shrink-0" onClick={sendGuestRequest} disabled={reqBusy !== null}>
+                        {reqBusy === 'send' ? <Spinner size={16} /> : null}
+                        {reqBusy === 'send' ? 'Sending…' : 'Send payment request'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {requests.length > 1 && (
+                  <div>
+                    <p className="mb-1 text-xs font-semibold text-ink-2">Earlier requests</p>
+                    <ul className="space-y-1.5">
+                      {requests
+                        .filter((r) => r.id !== latestRequest?.id)
+                        .map((r) => (
+                          <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line px-2.5 py-1.5 text-xs">
+                            <span className="tabular font-semibold">{formatMinor(r.amountMinor, r.currency)}</span>
+                            <span className={`badge ${FINANCE_STATUS_TONE[r.status] ?? 'badge-neutral'}`}>{PAYMENT_REQUEST_STATUS_LABEL[r.status]}</span>
+                            <span className="text-ink-2">Sent {formatDate(r.sentAt, true)}</span>
+                            {r.hasProof && (
+                              <span className="ml-auto">
+                                <ProofImage requestId={r.id} />
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Payments */}

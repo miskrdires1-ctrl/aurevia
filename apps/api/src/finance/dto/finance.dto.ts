@@ -19,11 +19,14 @@ import {
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
 
-export const PAYMENT_METHODS = ['CASH', 'TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER', 'CARD'] as const;
+export const PAYMENT_METHODS = ['CASH', 'TELEBIRR', 'CBE_BIRR', 'BOA', 'BANK_TRANSFER', 'CARD'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 /** Methods that can only be confirmed by a signed provider webhook (never manually). */
-export const EXTERNAL_PAYMENT_METHODS: readonly PaymentMethod[] = ['TELEBIRR', 'CBE_BIRR', 'CARD'];
+export const EXTERNAL_PAYMENT_METHODS: readonly PaymentMethod[] = ['CARD'];
+
+/** Methods the guest can pay to a business account number and the cashier confirms against the transaction reference. */
+export const PAYMENT_REQUEST_CHANNEL_METHODS: readonly PaymentMethod[] = ['TELEBIRR', 'CBE_BIRR', 'BOA', 'BANK_TRANSFER'];
 
 export const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -268,9 +271,75 @@ export class UpdateProviderDto {
   @MaxLength(200)
   webhookSecret?: string;
 
+  /** Public configuration such as the account number shown to guests on payment requests. */
   @IsOptional()
   @IsObject()
   config?: Record<string, unknown>;
+}
+
+// ── Guest payment requests ───────────────────────────────────────────────────
+
+export class CreatePaymentRequestDto {
+  @IsUUID()
+  orderId: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(240)
+  note?: string;
+}
+
+export class ListPaymentRequestsQueryDto extends PaginationQueryDto {
+  @IsOptional()
+  @IsUUID()
+  orderId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Z_]+(,[A-Z_]+)*$/, { message: 'status must be a comma-separated list of statuses' })
+  status?: string;
+}
+
+export class UploadPaymentProofDto {
+  /** Base64-encoded JPEG/PNG/WebP photo of the guest's transaction. */
+  @IsString()
+  @MinLength(64)
+  @MaxLength(12_000_000)
+  imageBase64: string;
+
+  @IsIn(['image/jpeg', 'image/png', 'image/webp'])
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(240)
+  note?: string;
+}
+
+export class ReceivePaymentRequestDto {
+  @IsIn(PAYMENT_REQUEST_CHANNEL_METHODS)
+  methodKind: PaymentMethod;
+
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  transactionRef: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(240)
+  note?: string;
+}
+
+export class CancelPaymentRequestDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(240)
+  reason?: string;
 }
 
 // ── Receipts ─────────────────────────────────────────────────────────────────

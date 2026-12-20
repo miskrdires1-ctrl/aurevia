@@ -42,6 +42,10 @@ function ProviderEditModal({
   const [credRows, setCredRows] = useState<CredRow[]>([{ key: '', value: '' }]);
   const [webhookSecret, setWebhookSecret] = useState('');
   const [configText, setConfigText] = useState('{}');
+  const [accountName, setAccountName] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [instructions, setInstructions] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -51,11 +55,18 @@ function ProviderEditModal({
     setCredRows([{ key: '', value: '' }]);
     setWebhookSecret('');
     setConfigText(JSON.stringify(provider.config ?? {}, null, 2));
+    const cfg = (provider.config ?? {}) as Record<string, unknown>;
+    const str = (k: string) => (typeof cfg[k] === 'string' ? (cfg[k] as string) : '');
+    setAccountName(str('accountName'));
+    setAccountNumber(str('accountNumber'));
+    setBankName(str('bankName'));
+    setInstructions(str('instructions'));
     setError(null);
   }, [provider]);
 
   if (!provider) return null;
   const isExternal = provider.mode === 'EXTERNAL';
+  const isManual = provider.mode === 'MANUAL';
   const canEditExternal = provider.mode !== 'CASH';
 
   const submit = async (e: React.FormEvent) => {
@@ -83,15 +94,29 @@ function ProviderEditModal({
       }
     }
     let config: unknown;
-    try {
-      config = configText.trim() === '' ? {} : JSON.parse(configText);
-    } catch {
-      setError('Config must be valid JSON (or {})');
-      return;
-    }
-    if (config === null || typeof config !== 'object' || Array.isArray(config)) {
-      setError('Config must be a JSON object, e.g. {"timeoutSeconds": 30}');
-      return;
+    if (isManual) {
+      if (isEnabled && accountNumber.trim().length < 3) {
+        setError('Enter the account number guests will pay into before enabling this method');
+        return;
+      }
+      config = {
+        ...((provider.config ?? {}) as Record<string, unknown>),
+        accountName: accountName.trim(),
+        accountNumber: accountNumber.trim(),
+        bankName: bankName.trim(),
+        instructions: instructions.trim(),
+      };
+    } else {
+      try {
+        config = configText.trim() === '' ? {} : JSON.parse(configText);
+      } catch {
+        setError('Config must be valid JSON (or {})');
+        return;
+      }
+      if (config === null || typeof config !== 'object' || Array.isArray(config)) {
+        setError('Config must be a JSON object, e.g. {"timeoutSeconds": 30}');
+        return;
+      }
     }
     if (JSON.stringify(config).length > 4000) {
       setError('Provider config is too large (max 4 KB)');
@@ -230,7 +255,32 @@ function ProviderEditModal({
           </Field>
         )}
 
-        {canEditExternal && (
+        {isManual && (
+          <div className="space-y-3 rounded-xl border border-line p-3">
+            <div>
+              <h3 className="font-bold">Account shown to guests</h3>
+              <p className="mt-0.5 text-xs text-ink-2">
+                When a cashier sends a bill to a guest&apos;s table, this account appears on the guest&apos;s phone so they can pay by {provider.label}.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Account number" htmlFor="provider-account-number" hint="Telebirr number, bank account number or birr wallet number.">
+                <input id="provider-account-number" className="input font-mono" autoComplete="off" maxLength={64} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder="e.g. 0911223344" />
+              </Field>
+              <Field label="Account name" htmlFor="provider-account-name">
+                <input id="provider-account-name" className="input" autoComplete="off" maxLength={120} value={accountName} onChange={(e) => setAccountName(e.target.value)} placeholder="e.g. AUREVIA Hotel & Restaurant" />
+              </Field>
+              <Field label="Bank / wallet name (optional)" htmlFor="provider-bank-name">
+                <input id="provider-bank-name" className="input" autoComplete="off" maxLength={120} value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="e.g. Commercial Bank of Ethiopia" />
+              </Field>
+              <Field label="Instructions shown to the guest (optional)" htmlFor="provider-instructions">
+                <input id="provider-instructions" className="input" autoComplete="off" maxLength={240} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="e.g. Send the exact amount, then show the SMS to your waiter." />
+              </Field>
+            </div>
+          </div>
+        )}
+
+        {canEditExternal && !isManual && (
           <Field label="Adapter config (JSON)" htmlFor="provider-config" hint="Optional non-secret settings for the adapter. Must be a JSON object.">
             <textarea id="provider-config" className="input font-mono text-xs" rows={4} spellCheck={false} value={configText} onChange={(e) => setConfigText(e.target.value)} />
           </Field>
@@ -275,7 +325,7 @@ export function ProvidersTab() {
   return (
     <div>
       <p className="mb-4 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs text-ink-2">
-        Payment adapters are provider-independent. Cash is recorded at the till; bank transfers are verified manually against the bank statement; Telebirr, CBE Birr and Card are completed only by a signed provider webhook. AUREVIA never fakes a provider confirmation — a method stays unavailable until it is enabled, has credentials and has a webhook signing secret.
+        Payment adapters are provider-independent. Cash is recorded at the till. Telebirr, CBE Birr, BOA and bank transfer are confirmed manually: the cashier sends the bill with your account numbers to the guest, marks the money received once it arrives, and the waiter photographs the guest&apos;s transaction as proof. Card payments are completed only by a signed provider webhook. AUREVIA never fakes a provider confirmation — a method stays unavailable until it is enabled and configured.
       </p>
 
       {error ? (

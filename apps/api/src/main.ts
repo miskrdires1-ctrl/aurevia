@@ -6,7 +6,7 @@ import { AppModule } from './app.module';
 import { configureApp, setupOpenApi } from './bootstrap';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { cors: false, rawBody: true });
+  const app = await NestFactory.create(AppModule, { cors: false, rawBody: true, bodyParser: false });
   const config = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
 

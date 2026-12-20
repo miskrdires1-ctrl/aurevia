@@ -258,8 +258,11 @@ export class PaymentsService {
       const adapter = getPaymentAdapter(payment.methodKind);
       throw new ConflictException(`${adapter.label} payments are completed only by a verified provider webhook — they cannot be confirmed manually`);
     }
-    if (payment.methodKind !== 'BANK_TRANSFER') {
+    if (payment.methodKind === 'CASH') {
       throw new ConflictException('Cash payments are confirmed at the till and cannot be verified manually');
+    }
+    if (getPaymentAdapter(payment.methodKind).mode !== 'MANUAL') {
+      throw new ConflictException('This payment method cannot be confirmed manually');
     }
     if (!OPEN_STATUSES.includes(payment.status)) {
       throw new ConflictException(`A ${payment.status.toLowerCase()} payment cannot be verified`);

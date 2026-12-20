@@ -159,7 +159,7 @@ export const TENANT_ROLE_TEMPLATES: RoleTemplate[] = [
     name: 'Cashier',
     description: 'Operates POS, shift cash and payments.',
     permissions: pick([
-      'pos:use', 'pos:discount', 'payments:read', 'payments:create', 'orders:read', 'orders:create', 'orders:update',
+      'pos:use', 'pos:discount', 'payments:read', 'payments:create', 'payments:verify', 'orders:read', 'orders:create', 'orders:update',
       'tables:read', 'menu:read', 'reports:read', 'finance:read', 'notifications:read',
     ]),
   },

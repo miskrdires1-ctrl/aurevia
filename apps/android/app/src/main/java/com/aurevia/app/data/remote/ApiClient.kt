@@ -104,6 +104,17 @@ interface AureviaApi {
         @Query("pageSize") pageSize: Int = 50,
     ): ReceiptsPageDto
     @POST("refunds") suspend fun createRefund(@Body body: CreateRefundRequest): RefundDto
+
+    @GET("payment-requests") suspend fun paymentRequests(
+        @Query("orderId") orderId: String,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 10,
+    ): PaymentRequestsPageDto
+    @POST("payment-requests") suspend fun sendPaymentRequest(@Body body: CreateGuestPaymentRequest): PaymentRequestDto
+    @POST("payment-requests/{id}/receive") suspend fun receivePaymentRequest(@Path("id") id: String, @Body body: ReceiveGuestPaymentRequest): PaymentRequestDto
+    @POST("payment-requests/{id}/proof") suspend fun uploadPaymentProof(@Path("id") id: String, @Body body: UploadGuestPaymentProofRequest): PaymentRequestDto
+    @POST("payment-requests/{id}/cancel") suspend fun cancelGuestPaymentRequest(@Path("id") id: String, @Body body: CancelGuestPaymentRequest): PaymentRequestDto
+    @GET("payment-requests/{id}/proof") suspend fun paymentProof(@Path("id") id: String): ResponseBody
 }
 
 /**

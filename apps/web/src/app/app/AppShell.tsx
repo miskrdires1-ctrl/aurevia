@@ -37,7 +37,14 @@ const ICONS: Record<string, string> = {
   pos: 'M2 5h20v14H2zM2 10h20M6 15h4',
   finance: 'M3 21h18M4 10h16M5 10v11M9 10v11M15 10v11M19 10v11M12 3 2 8h20z',
   reports: 'M3 3v18h18M7 16v-5M12 16V8M17 16v-8',
+  kpi: 'M12 14l3.5-3.5M20.5 15a9 9 0 1 0-17 0M12 21h.01',
 };
+
+/**
+ * Roles that work in the web console. Everyone else (waiters, kitchen staff, cashiers,
+ * receptionists, housekeeping, maintenance) uses the AUREVIA mobile app.
+ */
+const WEB_CONSOLE_ROLES = new Set(['BUSINESS_OWNER', 'GENERAL_MANAGER', 'HOTEL_MANAGER', 'RESTAURANT_MANAGER', 'ACCOUNTANT', 'INVENTORY_MANAGER']);
 
 const NAV_GROUPS: NavGroup[] = [
   { label: 'Workspace', items: [{ href: '/app', label: 'Overview', icon: 'overview' }] },
@@ -57,6 +64,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: '/app/pos', label: 'POS terminal', icon: 'pos', anyPermission: ['pos:use'] },
       { href: '/app/finance', label: 'Finance', icon: 'finance', anyPermission: ['finance:read', 'payments:read'] },
       { href: '/app/reports', label: 'Reports', icon: 'reports', anyPermission: ['reports:read'] },
+      { href: '/app/kpi', label: 'KPIs', icon: 'kpi', anyPermission: ['reports:read', 'analytics:read'] },
     ],
   },
   {
@@ -259,6 +267,8 @@ function Topbar({ onOpenMenu, pathname }: { onOpenMenu: () => void; pathname: st
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { me, loading } = useRequireAuth();
+  const { logout } = useAuth();
+  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const pathname = usePathname() || '/app';
 
@@ -267,6 +277,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 text-ink-2">
         <Spinner size={26} />
         <p className="text-sm">Preparing your workspace…</p>
+      </div>
+    );
+  }
+
+  const floorOnly = !me.user.isPlatformAdmin && me.roles.length > 0 && !me.roles.some((r) => WEB_CONSOLE_ROLES.has(r));
+  if (floorOnly) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-bg px-6 text-center">
+        <BrandMark size={36} />
+        <h1 className="text-xl font-extrabold">Use the AUREVIA mobile app</h1>
+        <p className="max-w-md text-sm text-ink-2">
+          Waiter, kitchen, cashier and front-desk workspaces live in the AUREVIA mobile app. The web console is for the business owner, managers, finance and inventory.
+        </p>
+        <p className="text-xs text-ink-2">Signed in as {me.user.email}</p>
+        <button
+          type="button"
+          className="btn btn-dark"
+          onClick={async () => {
+            await logout();
+            router.replace('/login');
+          }}
+        >
+          Sign out
+        </button>
       </div>
     );
   }

@@ -31,7 +31,7 @@ export class PaymentsController {
 
   @Post()
   @RequirePermissions('payments:create')
-  @ApiOperation({ summary: 'Record a payment against an order. Cash completes immediately (open shift required); bank transfer awaits verification; Telebirr/CBE Birr/Card await a signed provider webhook.' })
+  @ApiOperation({ summary: 'Record a payment against an order. Cash completes immediately (open shift required); bank transfer, Telebirr, CBE Birr and BOA await manual verification of the transaction reference; Card awaits a signed provider webhook.' })
   create(
     @CurrentTenant() tenantId: string,
     @Body() dto: CreatePaymentDto,
@@ -86,7 +86,7 @@ export class PaymentsController {
 
   @Post(':id/verify')
   @RequirePermissions('payments:verify')
-  @ApiOperation({ summary: 'Confirm a pending bank transfer against its bank reference (external mobile-money/card payments can only be confirmed by webhook)' })
+  @ApiOperation({ summary: 'Confirm a pending manual payment (bank transfer, Telebirr, CBE Birr, BOA) against its transaction reference (card payments can only be confirmed by webhook)' })
   verify(
     @CurrentTenant() tenantId: string,
     @Param('id', ParseUUIDPipe) id: string,

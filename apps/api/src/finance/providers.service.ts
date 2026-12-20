@@ -19,6 +19,7 @@ const PROVIDER_META: Record<PaymentMethod, { name: string; kind: PaymentProvider
   BANK_TRANSFER: { name: 'Bank transfer', kind: 'BANK' },
   TELEBIRR: { name: 'Telebirr', kind: 'MOBILE_MONEY' },
   CBE_BIRR: { name: 'CBE Birr', kind: 'MOBILE_MONEY' },
+  BOA: { name: 'Bank of Abyssinia (BOA)', kind: 'BANK' },
   CARD: { name: 'Card', kind: 'CARD' },
 };
 
@@ -122,7 +123,7 @@ export class ProvidersService {
     const adapter = getPaymentAdapter(code as PaymentMethod);
     if (adapter.mode === 'CASH') throw new BadRequestException('Cash is built in and has no configurable provider settings');
     if (adapter.mode === 'MANUAL' && (dto.credentials !== undefined || dto.webhookSecret !== undefined)) {
-      throw new BadRequestException('Bank transfer payments are verified manually and do not use provider credentials or webhook secrets');
+      throw new BadRequestException(`${adapter.label} payments are confirmed manually against the transaction reference and do not use provider credentials or webhook secrets`);
     }
     if (dto.credentials) {
       for (const [k, v] of Object.entries(dto.credentials)) {

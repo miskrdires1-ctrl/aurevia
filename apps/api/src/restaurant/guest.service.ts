@@ -64,6 +64,39 @@ const GUEST_ORDER_SELECT = {
       lineTotalMinor: true,
       specialInstructions: true,
       status: true,
+      prepMinutes: true,
+    },
+  },
+  paymentRequests: {
+    orderBy: { createdAt: 'desc' as const },
+    take: 3,
+    select: {
+      id: true,
+      amountMinor: true,
+      currency: true,
+      status: true,
+      channels: true,
+      note: true,
+      sentAt: true,
+      receivedAt: true,
+      proofUploadedAt: true,
+      paymentId: true,
+    },
+  },
+  payments: {
+    where: { status: { in: ['COMPLETED', 'PARTIALLY_REFUNDED', 'PENDING', 'PROCESSING'] as ('COMPLETED' | 'PARTIALLY_REFUNDED' | 'PENDING' | 'PROCESSING')[] } },
+    orderBy: { createdAt: 'desc' as const },
+    take: 5,
+    select: {
+      id: true,
+      methodKind: true,
+      amountMinor: true,
+      currency: true,
+      status: true,
+      reference: true,
+      providerReference: true,
+      verifiedAt: true,
+      createdAt: true,
     },
   },
 } as const;
@@ -251,25 +284,35 @@ export class GuestService {
 
   async createOrder(token: string, dto: GuestCreateOrderDto, idempotencyKey: string) {
     const ctx = await this.resolve(token);
-    const { order, created } = await this.prisma.runWithTenant(ctx.tenantId, () =>
-      this.orders.createOrder({
+    const { order, created } = await this.prisma.runWithTenant(ctx.tenantId, async () => {
+      // Guest orders go straight to the kitchen and to the waiter assigned to the table.
+      let waiterId: string | null = null;
+      if (ctx.tableId) {
+        const assignment = await this.prisma.waiterAssignment.findFirst({
+          where: { tenantId: ctx.tenantId, tableId: ctx.tableId, isActive: true },
+          orderBy: { assignedAt: 'desc' },
+          select: { waiterId: true },
+        });
+        waiterId = assignment?.waiterId ?? null;
+      }
+      return this.orders.createOrder({
         tenantId: ctx.tenantId,
         branchId: ctx.branchId,
         tableId: ctx.tableId,
         roomId: ctx.roomId,
         type: ctx.tableId ? 'DINE_IN' : ctx.roomId ? 'ROOM_SERVICE' : 'TAKEAWAY',
         source: 'GUEST_QR',
-        confirmImmediately: false,
+        confirmImmediately: true,
         guestName: dto.guestName?.trim() || null,
         guestCount: dto.guestCount ?? null,
         notes: dto.notes?.trim() || null,
-        waiterId: null,
+        waiterId,
         createdById: null,
         qrCodeId: ctx.qrId,
         idempotencyKey,
         lines: dto.items,
-      }),
-    );
+      });
+    });
     return { order: await this.getOrder(ctx, order.id), created };
   }
 
@@ -277,12 +320,30 @@ export class GuestService {
     const scope: Prisma.OrderWhereInput[] = [{ qrCodeId: ctx.qrId }];
     if (ctx.tableId) scope.push({ tableId: ctx.tableId });
     if (ctx.roomId) scope.push({ roomId: ctx.roomId });
-    const order = await this.prisma.order.findFirst({
-      where: { id: orderId, tenantId: ctx.tenantId, branchId: ctx.branchId, OR: scope },
-      select: GUEST_ORDER_SELECT,
-    });
+    const order = await this.prisma.runWithTenant(ctx.tenantId, () =>
+      this.prisma.order.findFirst({
+        where: { id: orderId, tenantId: ctx.tenantId, branchId: ctx.branchId, OR: scope },
+        select: GUEST_ORDER_SELECT,
+      }),
+    );
     if (!order) throw new NotFoundException('Order not found');
-    return order;
+    return this.withEta(order);
+  }
+
+  /** Adds the kitchen ETA: the longest prep time of the ordered dishes, counted from confirmation. */
+  private withEta<T extends {
+    status: string;
+    placedAt: Date;
+    confirmedAt: Date | null;
+    readyAt: Date | null;
+    items: Array<{ status: string; prepMinutes: number | null }>;
+  }>(order: T) {
+    const activeItems = order.items.filter((i) => i.status !== 'CANCELLED');
+    const estimatedPrepMinutes = activeItems.length ? Math.max(1, ...activeItems.map((i) => i.prepMinutes ?? 15)) : null;
+    const done = Boolean(order.readyAt) || order.status === 'CANCELLED';
+    const base = order.confirmedAt ?? order.placedAt;
+    const etaAt = !done && estimatedPrepMinutes !== null ? new Date(base.getTime() + estimatedPrepMinutes * 60_000).toISOString() : null;
+    return { ...order, estimatedPrepMinutes, etaAt };
   }
 
   async trackOrder(token: string, orderId: string) {

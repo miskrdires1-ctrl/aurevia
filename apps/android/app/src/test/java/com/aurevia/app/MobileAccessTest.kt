@@ -16,7 +16,7 @@ class MobileAccessTest {
     private val kitchenPerms = setOf("kitchen:read", "kitchen:update", "menu:read", "notifications:read", "orders:read")
     private val cashierPerms = setOf(
         "finance:read", "menu:read", "notifications:read", "orders:create", "orders:read", "orders:update",
-        "payments:create", "payments:read", "pos:discount", "pos:use", "reports:read", "tables:read",
+        "payments:create", "payments:read", "payments:verify", "pos:discount", "pos:use", "reports:read", "tables:read",
     )
 
     @Test fun ownersAndManagersAreSentToWebConsole() {
@@ -43,8 +43,16 @@ class MobileAccessTest {
     @Test fun managementPermissionsForceWebOnly() {
         val access = MobileAccessPolicy.evaluate(listOf("WAITER"), waiterPerms + "pos:refund", isPlatformAdmin = false)
         assertTrue(access is MobileAccess.WebOnly)
-        val verify = MobileAccessPolicy.evaluate(emptyList(), listOf("orders:read", "payments:verify"), isPlatformAdmin = false)
-        assertTrue(verify is MobileAccess.WebOnly)
+        val manage = MobileAccessPolicy.evaluate(emptyList(), listOf("orders:read", "finance:manage"), isPlatformAdmin = false)
+        assertTrue(manage is MobileAccess.WebOnly)
+    }
+
+    @Test fun cashierConfirmingGuestPaymentsStaysOnMobileApp() {
+        // Cashiers mark guest Telebirr / BOA / CBE payments received with payments:verify — that must not force web-only.
+        val access = MobileAccessPolicy.evaluate(listOf("CASHIER"), cashierPerms, isPlatformAdmin = false)
+        assertEquals(MobileAccess.Allowed, access)
+        val verifyOnly = MobileAccessPolicy.evaluate(listOf("CASHIER"), listOf("orders:read", "payments:verify"), isPlatformAdmin = false)
+        assertEquals(MobileAccess.Allowed, verifyOnly)
     }
 
     @Test fun accountWithoutFloorPermissionsIsWebOnly() {

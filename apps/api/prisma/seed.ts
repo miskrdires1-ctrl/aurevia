@@ -155,7 +155,7 @@ async function seedTenantRoles(tenantId: string): Promise<void> {
   }
 }
 
-async function seedUser(tenantId: string, input: { email: string; firstName: string; lastName: string; password: string; roleCodes: string[] }): Promise<void> {
+async function seedUser(tenantId: string, input: { email: string; firstName: string; lastName: string; password: string; roleCodes: string[] }): Promise<{ id: string }> {
   const email = input.email.toLowerCase();
   let user = await prisma.user.findUnique({ where: { email } });
   if (!user) {
@@ -178,6 +178,7 @@ async function seedUser(tenantId: string, input: { email: string; firstName: str
       update: {},
     });
   }
+  return user;
 }
 
 async function seedDemoTenant(planIds: Map<string, string>): Promise<void> {
@@ -218,6 +219,14 @@ async function seedDemoTenant(planIds: Map<string, string>): Promise<void> {
   });
 
   const password = 'AureviaDemo#2026';
+  const BRANCH_STAFF_EMAILS = new Set([
+    'restaurant@demo.aurevia.app',
+    'frontdesk@demo.aurevia.app',
+    'cashier@demo.aurevia.app',
+    'waiter@demo.aurevia.app',
+    'kitchen@demo.aurevia.app',
+    'housekeeping@demo.aurevia.app',
+  ]);
   const staff: Array<[string, string, string, string[]]> = [
     ['owner@demo.aurevia.app', 'Selam', 'Bekele', ['BUSINESS_OWNER']],
     ['gm@demo.aurevia.app', 'Dawit', 'Tesfaye', ['GENERAL_MANAGER']],
@@ -231,7 +240,16 @@ async function seedDemoTenant(planIds: Map<string, string>): Promise<void> {
     ['finance@demo.aurevia.app', 'Bethlehem', 'Desta', ['ACCOUNTANT']],
   ];
   for (const [email, firstName, lastName, roleCodes] of staff) {
-    await seedUser(tenant.id, { email, firstName, lastName, password, roleCodes });
+    const user = await seedUser(tenant.id, { email, firstName, lastName, password, roleCodes });
+    // Branch-level staff are linked to the main branch so manager KPI views are scoped to their branch.
+    if (BRANCH_STAFF_EMAILS.has(email)) {
+      const code = `EMP-${email.split('@')[0].toUpperCase()}`;
+      await prisma.employee.upsert({
+        where: { userId: user.id },
+        create: { tenantId: tenant.id, branchId: branch.id, userId: user.id, employeeCode: code, firstName, lastName, email, position: roleCodes[0].replace(/_/g, ' '), hireDate: new Date('2025-01-01') },
+        update: { branchId: branch.id },
+      });
+    }
   }
   await prisma.branch.update({ where: { id: branch.id }, data: { name: branch.name } });
   await seedDemoRestaurant(tenant.id, branch.id);
@@ -246,17 +264,50 @@ async function seedDemoFinance(tenantId: string, branchId: string): Promise<void
     create: { tenantId, branchId, name: 'Main Cashier', code: 'MAIN' },
     update: {},
   });
-  const providers: Array<{ code: string; name: string; kind: 'MANUAL' | 'BANK' | 'MOBILE_MONEY' | 'CARD'; isEnabled: boolean }> = [
+  const providers: Array<{ code: string; name: string; kind: 'MANUAL' | 'BANK' | 'MOBILE_MONEY' | 'CARD'; isEnabled: boolean; config?: Record<string, unknown> }> = [
     { code: 'CASH', name: 'Cash', kind: 'MANUAL', isEnabled: true },
-    { code: 'BANK_TRANSFER', name: 'Bank transfer', kind: 'BANK', isEnabled: true },
-    { code: 'TELEBIRR', name: 'Telebirr', kind: 'MOBILE_MONEY', isEnabled: false },
-    { code: 'CBE_BIRR', name: 'CBE Birr', kind: 'MOBILE_MONEY', isEnabled: false },
+    {
+      code: 'BANK_TRANSFER',
+      name: 'Bank transfer',
+      kind: 'BANK',
+      isEnabled: true,
+      config: { bankName: 'Commercial Bank of Ethiopia', accountName: 'AUREVIA Demo Hotel & Restaurant', accountNumber: '1000123456789', instructions: 'Transfer the exact amount to this account, then show the transaction message to your waiter.' },
+    },
+    {
+      code: 'TELEBIRR',
+      name: 'Telebirr',
+      kind: 'MOBILE_MONEY',
+      isEnabled: true,
+      config: { accountName: 'AUREVIA Demo Hotel & Restaurant', accountNumber: '0911223344', instructions: 'Send the exact amount to this Telebirr number, then show the confirmation SMS to your waiter.' },
+    },
+    {
+      code: 'CBE_BIRR',
+      name: 'CBE Birr',
+      kind: 'MOBILE_MONEY',
+      isEnabled: true,
+      config: { accountName: 'AUREVIA Demo Hotel & Restaurant', accountNumber: '0922334455', instructions: 'Send the exact amount to this CBE Birr number, then show the confirmation SMS to your waiter.' },
+    },
+    {
+      code: 'BOA',
+      name: 'Bank of Abyssinia (BOA)',
+      kind: 'BANK',
+      isEnabled: true,
+      config: { bankName: 'Bank of Abyssinia', accountName: 'AUREVIA Demo Hotel & Restaurant', accountNumber: '0041234567890', instructions: 'Transfer the exact amount to this BOA account, then show the transaction message to your waiter.' },
+    },
     { code: 'CARD', name: 'Card', kind: 'CARD', isEnabled: false },
   ];
   for (const p of providers) {
     const existing = await prisma.paymentProvider.findFirst({ where: { tenantId, code: p.code } });
-    if (existing) continue;
-    // External providers stay disabled until real credentials and a webhook signing secret are configured.
+    if (existing) {
+      // Demo convenience: backfill the demo account number when none is configured yet; never overwrite configured values.
+      const cfg = existing.config as Record<string, unknown> | null;
+      const hasAccountNumber = Boolean(cfg && typeof cfg.accountNumber === 'string' && cfg.accountNumber.trim());
+      if (p.config && !hasAccountNumber) {
+        await prisma.paymentProvider.update({ where: { id: existing.id }, data: { config: p.config, isEnabled: p.isEnabled } });
+      }
+      continue;
+    }
+    // Card stays disabled until real credentials and a webhook signing secret are configured.
     await prisma.paymentProvider.create({
       data: {
         tenantId,
@@ -265,6 +316,7 @@ async function seedDemoFinance(tenantId: string, branchId: string): Promise<void
         kind: p.kind,
         isEnabled: p.isEnabled,
         isConnected: false,
+        config: p.config,
         webhookKey: randomBytes(18).toString('base64url'),
       },
     });

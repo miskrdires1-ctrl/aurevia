@@ -15,6 +15,8 @@ import com.aurevia.app.data.remote.MenuTreeDto
 import com.aurevia.app.data.remote.OrderDto
 import com.aurevia.app.data.remote.OrdersPageDto
 import com.aurevia.app.data.remote.PaymentDto
+import com.aurevia.app.data.remote.PaymentRequestDto
+import com.aurevia.app.data.remote.PaymentRequestsPageDto
 import com.aurevia.app.data.remote.ProviderDto
 import com.aurevia.app.data.remote.ReceiptDto
 import com.aurevia.app.data.remote.RegisterDto
@@ -190,5 +192,51 @@ class DtoParsingTest {
         assertFalse(discountJson.contains("reason"))
         val closeJson = AppJson.json.encodeToString(CloseShiftRequest.serializer(), CloseShiftRequest(35_700, null, null))
         assertFalse(closeJson.contains("methodCounts"))
+    }
+
+    @Test fun paymentRequestsParseWithChannelsProofAndPayments() {
+        val raw = """
+            {"total":1,"page":1,"pageSize":10,"rows":[{
+              "id":"req-1","branchId":"b1","orderId":"o1","amountMinor":71300,"currency":"ETB","status":"SENT",
+              "channels":[
+                {"code":"TELEBIRR","label":"Telebirr","accountNumber":"0911223344","accountName":"Aurevia Demo"},
+                {"code":"CBE_BIRR","label":"CBE Birr","accountNumber":"0922334455","accountName":"Aurevia Demo","instructions":"Send to the CBE Birr wallet"}
+              ],
+              "note":"Table 4 bill","sentAt":"2026-12-20T10:00:00.000Z","hasProof":false,"proofUrl":null,
+              "requestedBy":{"id":"u1","firstName":"Yonas","lastName":"Kebede"},
+              "order":{"id":"o1","orderNumber":"ORD-000010","status":"SERVED","branchId":"b1","tableId":"t1","totalMinor":71300,"paidMinor":0,"currency":"ETB",
+                "table":{"id":"t1","name":"T-04"}},
+              "payment":null,"proofDocument":null
+            }]}
+        """.trimIndent()
+        val page = AppJson.json.decodeFromString<PaymentRequestsPageDto>(raw)
+        assertEquals(1, page.rows.size)
+        val req = page.rows.first()
+        assertEquals("SENT", req.status)
+        assertEquals(71_300L, req.amountMinor)
+        assertEquals(listOf("TELEBIRR", "CBE_BIRR"), req.channelCodes)
+        assertEquals("0911223344", req.channels[0].accountNumber)
+        assertEquals("Yonas", req.requestedBy?.firstName)
+        assertEquals("T-04", req.order?.table?.name)
+        assertTrue(req.isOpen)
+        assertFalse(req.hasProof)
+        assertNull(req.payment)
+
+        val withProof = AppJson.json.decodeFromString<PaymentRequestDto>(
+            """
+            {"id":"req-1","branchId":"b1","orderId":"o1","amountMinor":71300,"currency":"ETB","status":"RECEIVED",
+             "channels":[],"hasProof":true,"proofUrl":"/payment-requests/req-1/proof",
+             "receivedBy":{"id":"u1","firstName":"Yonas","lastName":"Kebede"},
+             "payment":{"id":"p1","reference":"PAY-000001","methodKind":"TELEBIRR","status":"VERIFIED","amountMinor":71300,"currency":"ETB","providerReference":"TB-998877"},
+             "proofDocument":{"id":"d1","fileName":"proof.jpg","mimeType":"image/jpeg","sizeBytes":120000,"checksum":"abc"},
+             "proofUploadedBy":{"id":"u2","firstName":"Marta","lastName":"Alemu"}}
+            """.trimIndent()
+        )
+        assertEquals("RECEIVED", withProof.status)
+        assertFalse(withProof.isOpen)
+        assertEquals("TELEBIRR", withProof.payment?.methodKind)
+        assertEquals("TB-998877", withProof.payment?.providerReference)
+        assertEquals("proof.jpg", withProof.proofDocument?.fileName)
+        assertEquals("Marta", withProof.proofUploadedBy?.firstName)
     }
 }

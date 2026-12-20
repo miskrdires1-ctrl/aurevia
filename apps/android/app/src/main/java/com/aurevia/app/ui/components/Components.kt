@@ -114,6 +114,24 @@ fun paymentStatusTone(status: String): Tone = when (status) {
     else -> Tone(Neutral100, Neutral600)
 }
 
+fun paymentRequestStatusLabel(status: String): String = when (status) {
+    "SENT" -> "Awaiting guest payment"
+    "PROOF_SUBMITTED" -> "Proof attached — confirm receipt"
+    "RECEIVED" -> "Money received — awaiting photo"
+    "COMPLETED" -> "Completed"
+    "CANCELLED" -> "Cancelled"
+    else -> status.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+fun paymentRequestStatusTone(status: String): Tone = when (status) {
+    "SENT" -> Tone(Warning100, Warning600)
+    "PROOF_SUBMITTED" -> Tone(Amber100, Amber600)
+    "RECEIVED" -> Tone(Success100, Success600)
+    "COMPLETED" -> Tone(Neutral100, Neutral600)
+    "CANCELLED" -> Tone(Danger100, Danger600)
+    else -> Tone(Neutral100, Neutral600)
+}
+
 @Composable
 fun BrandTopBar(
     title: String,

@@ -78,6 +78,7 @@
    "orders:update",
    "payments:create",
    "payments:read",
+   "payments:verify",
    "pos:discount",
    "pos:use",
    "reports:read",

@@ -1,6 +1,8 @@
 package com.aurevia.app.ui.pos
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -45,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -59,6 +64,8 @@ import com.aurevia.app.data.remote.BillExtrasDto
 import com.aurevia.app.data.remote.CreatePaymentRequest
 import com.aurevia.app.data.remote.OrderDto
 import com.aurevia.app.data.remote.PaymentDto
+import com.aurevia.app.data.remote.PaymentRequestChannelDto
+import com.aurevia.app.data.remote.PaymentRequestDto
 import com.aurevia.app.data.remote.ProviderDto
 import com.aurevia.app.data.remote.ReceiptSummaryDto
 import com.aurevia.app.data.repository.OrdersRepository
@@ -84,6 +91,8 @@ import com.aurevia.app.ui.components.SectionCard
 import com.aurevia.app.ui.components.StatusPill
 import com.aurevia.app.ui.components.Tone
 import com.aurevia.app.ui.components.orderStatusTone
+import com.aurevia.app.ui.components.paymentRequestStatusLabel
+import com.aurevia.app.ui.components.paymentRequestStatusTone
 import com.aurevia.app.ui.components.paymentStatusTone
 import com.aurevia.app.ui.theme.BrandDark
 import com.aurevia.app.ui.theme.BrandMuted
@@ -104,11 +113,15 @@ import com.aurevia.app.ui.theme.Warning100
 import com.aurevia.app.ui.theme.Warning600
 import com.aurevia.app.util.TimeFmt
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
 
@@ -145,9 +158,22 @@ data class BillUiState(
     val splitSheet: Boolean = false,
     val refundTarget: PaymentDto? = null,
     val splitResult: OrderDto? = null,
+    // Guest payment requests (send bill with account numbers → mark money received → waiter photo)
+    val canVerify: Boolean = false,
+    val requests: List<PaymentRequestDto> = emptyList(),
+    val requestsLoading: Boolean = false,
+    val requestsError: String? = null,
+    val requestSheet: Boolean = false,
+    val receiveTarget: PaymentRequestDto? = null,
+    val cancelRequestTarget: PaymentRequestDto? = null,
+    val proofTarget: PaymentRequestDto? = null,
+    val proofBitmap: Bitmap? = null,
+    val proofLoading: Boolean = false,
+    val proofError: String? = null,
 ) {
     val modalOpen: Boolean
-        get() = paymentSheet || splitSheet || discountDialog || cancelTarget != null || refundTarget != null
+        get() = paymentSheet || splitSheet || discountDialog || cancelTarget != null || refundTarget != null ||
+            requestSheet || receiveTarget != null || cancelRequestTarget != null || proofTarget != null
 }
 
 @HiltViewModel
@@ -175,6 +201,7 @@ class BillViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     canPay = p.has(Perms.PAYMENTS_CREATE),
+                    canVerify = p.has(Perms.PAYMENTS_VERIFY),
                     canRefund = p.has(Perms.POS_REFUND),
                     canDiscount = p.has(Perms.POS_DISCOUNT),
                     currency = p.currency,
@@ -191,6 +218,46 @@ class BillViewModel @Inject constructor(
         }
         viewModelScope.launch { reload(silent = false) }
         if (active?.profile?.has(Perms.PAYMENTS_CREATE) == true) loadProviders()
+        viewModelScope.launch { loadRequests(silent = false) }
+        // Poll the guest payment requests so the cashier sees the waiter's photo (or guest progress) without leaving the bill.
+        viewModelScope.launch {
+            while (isActive) {
+                delay(8_000)
+                val s = _state.value
+                if (s.online && s.order != null && !s.busy && s.orderId.isNotBlank()) loadRequests(silent = true)
+            }
+        }
+    }
+
+    private suspend fun loadRequests(silent: Boolean) {
+        val s = _state.value
+        if (s.orderId.isBlank()) return
+        if (!silent) _state.update { it.copy(requestsLoading = it.requests.isEmpty(), requestsError = null) }
+        paymentsRepo.loadPaymentRequests(s.orderId).fold(
+            onSuccess = { rows ->
+                _state.update { it.copy(requestsLoading = false, requests = rows, requestsError = null) }
+            },
+            onFailure = { e ->
+                val ex = e as? ApiException
+                if (!silent || _state.value.requests.isEmpty()) {
+                    _state.update {
+                        it.copy(
+                            requestsLoading = false,
+                            online = if (ex?.kind?.isConnectivity == true) false else it.online,
+                            requestsError = if (ex?.kind?.isConnectivity == true) {
+                                "Guest payment requests need a live connection."
+                            } else {
+                                ex?.message ?: "Couldn't load guest payment requests."
+                            },
+                        )
+                    }
+                }
+            },
+        )
+    }
+
+    fun retryRequests() {
+        viewModelScope.launch { loadRequests(silent = false) }
     }
 
     private suspend fun reload(silent: Boolean) {
@@ -261,6 +328,7 @@ class BillViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(refreshing = true) }
             reload(silent = true)
+            loadRequests(silent = true)
             if (_state.value.providers.isEmpty() && _state.value.canPay) loadProviders()
         }
     }
@@ -585,6 +653,182 @@ class BillViewModel @Inject constructor(
             )
         }
     }
+
+    // ── Guest payment requests ────────────────────────────────────────────────
+
+    fun openRequestSheet() = _state.update { it.copy(requestSheet = true, actionError = null) }
+    fun dismissRequestSheet() {
+        if (!_state.value.busy) _state.update { it.copy(requestSheet = false, actionError = null) }
+    }
+
+    fun openReceiveRequest(request: PaymentRequestDto) = _state.update { it.copy(receiveTarget = request, actionError = null) }
+    fun dismissReceiveRequest() {
+        if (!_state.value.busy) _state.update { it.copy(receiveTarget = null, actionError = null) }
+    }
+
+    fun openCancelRequest(request: PaymentRequestDto) = _state.update { it.copy(cancelRequestTarget = request, actionError = null) }
+    fun dismissCancelRequest() {
+        if (!_state.value.busy) _state.update { it.copy(cancelRequestTarget = null, actionError = null) }
+    }
+
+    fun dismissProof() = _state.update { it.copy(proofTarget = null, proofBitmap = null, proofLoading = false, proofError = null) }
+
+    private fun refreshAfterRequestChange() {
+        viewModelScope.launch {
+            reload(silent = true)
+            loadRequests(silent = true)
+        }
+    }
+
+    fun sendRequest(note: String) {
+        val s = _state.value
+        if (s.busy) return
+        if (!s.online) {
+            _state.update { it.copy(actionError = "You're offline. Sending the bill to the guest needs a live connection and is never queued.") }
+            return
+        }
+        if (!s.canPay) {
+            _state.update { it.copy(actionError = "Your role can't send payment requests.") }
+            return
+        }
+        if (s.dueMinor <= 0) {
+            _state.update { it.copy(actionError = "This bill has nothing due — there is nothing to request.") }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, actionError = null, message = null) }
+            paymentsRepo.sendPaymentRequest(s.orderId, note).fold(
+                onSuccess = {
+                    _state.update {
+                        it.copy(
+                            busy = false,
+                            requestSheet = false,
+                            message = "Bill sent to the guest — the account numbers now appear on the guest's phone.",
+                        )
+                    }
+                    refreshAfterRequestChange()
+                },
+                onFailure = { e ->
+                    val ex = e as? ApiException
+                    _state.update {
+                        it.copy(
+                            busy = false,
+                            online = if (ex?.kind?.isConnectivity == true) false else it.online,
+                            actionError = ex?.message ?: "Couldn't send the payment request.",
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun receiveRequest(request: PaymentRequestDto, methodKind: String, transactionRef: String, note: String) {
+        val s = _state.value
+        if (s.busy) return
+        if (!s.online) {
+            _state.update { it.copy(actionError = "You're offline. Confirming money received needs a live connection and is never queued — nothing was recorded.") }
+            return
+        }
+        if (!s.canVerify) {
+            _state.update { it.copy(actionError = "Your role can't confirm that money was received.") }
+            return
+        }
+        if (methodKind.isBlank() || methodKind !in request.channelCodes) {
+            _state.update { it.copy(actionError = "Choose the payment method the guest used (one of the methods offered on this request).") }
+            return
+        }
+        if (transactionRef.trim().length < 2) {
+            _state.update { it.copy(actionError = "Enter the transaction reference from the guest's payment.") }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, actionError = null, message = null) }
+            paymentsRepo.receivePaymentRequest(request.id, s.orderId, methodKind, transactionRef, note).fold(
+                onSuccess = { updated ->
+                    _state.update {
+                        it.copy(
+                            busy = false,
+                            receiveTarget = null,
+                            message = if (updated.status == "COMPLETED") {
+                                "Money received — payment recorded and the transaction photo is on file."
+                            } else {
+                                "Money received — payment recorded. The waiter will photograph the guest's transaction."
+                            },
+                        )
+                    }
+                    refreshAfterRequestChange()
+                },
+                onFailure = { e ->
+                    val ex = e as? ApiException
+                    _state.update {
+                        it.copy(
+                            busy = false,
+                            online = if (ex?.kind?.isConnectivity == true) false else it.online,
+                            actionError = ex?.message ?: "Couldn't confirm the money received.",
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun cancelRequest(request: PaymentRequestDto, reason: String) {
+        val s = _state.value
+        if (s.busy) return
+        if (!s.online) {
+            _state.update { it.copy(actionError = "You're offline. Cancelling a payment request needs a live connection and is never queued.") }
+            return
+        }
+        if (!s.canPay) {
+            _state.update { it.copy(actionError = "Your role can't cancel payment requests.") }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, actionError = null, message = null) }
+            paymentsRepo.cancelPaymentRequest(request.id, s.orderId, reason).fold(
+                onSuccess = {
+                    _state.update { it.copy(busy = false, cancelRequestTarget = null, message = "Payment request cancelled — the guest no longer sees the account numbers.") }
+                    refreshAfterRequestChange()
+                },
+                onFailure = { e ->
+                    val ex = e as? ApiException
+                    _state.update {
+                        it.copy(
+                            busy = false,
+                            online = if (ex?.kind?.isConnectivity == true) false else it.online,
+                            actionError = ex?.message ?: "Couldn't cancel the payment request.",
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun openProof(request: PaymentRequestDto) {
+        _state.update { it.copy(proofTarget = request, proofBitmap = null, proofLoading = true, proofError = null) }
+        viewModelScope.launch {
+            val result = paymentsRepo.loadPaymentProof(request.id)
+            val bytes = result.getOrNull()
+            val bitmap = if (bytes != null) {
+                withContext(Dispatchers.IO) {
+                    runCatching { android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull()
+                }
+            } else null
+            if (_state.value.proofTarget?.id != request.id) return@launch
+            if (bitmap != null) {
+                _state.update { it.copy(proofLoading = false, proofBitmap = bitmap, proofError = null) }
+            } else {
+                val ex = result.exceptionOrNull() as? ApiException
+                _state.update {
+                    it.copy(
+                        proofLoading = false,
+                        proofBitmap = null,
+                        proofError = if (bytes != null) "The photo couldn't be displayed." else (ex?.message ?: "Couldn't load the transaction photo."),
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -664,6 +908,17 @@ fun BillScreen(
                         onPay = vm::openPaymentSheet,
                         onDiscount = vm::openDiscount,
                         onSplit = vm::openSplit,
+                    )
+                }
+                item(key = "guestpay") {
+                    GuestPaymentCard(
+                        state = state,
+                        order = order,
+                        onSend = vm::openRequestSheet,
+                        onReceive = vm::openReceiveRequest,
+                        onCancel = vm::openCancelRequest,
+                        onViewProof = vm::openProof,
+                        onRetry = vm::retryRequests,
                     )
                 }
                 item(key = "payments") {
@@ -750,6 +1005,38 @@ fun BillScreen(
             currency = state.currency,
             onDismiss = vm::dismissRefund,
             onConfirm = { amount, reason -> vm.requestRefund(payment, amount, reason) },
+        )
+    }
+    if (state.requestSheet && order != null) {
+        SendRequestDialog(
+            state = state,
+            order = order,
+            onDismiss = vm::dismissRequestSheet,
+            onConfirm = vm::sendRequest,
+        )
+    }
+    state.receiveTarget?.let { request ->
+        ReceiveRequestDialog(
+            state = state,
+            request = request,
+            onDismiss = vm::dismissReceiveRequest,
+            onConfirm = { method, ref, note -> vm.receiveRequest(request, method, ref, note) },
+        )
+    }
+    state.cancelRequestTarget?.let { request ->
+        CancelRequestDialog(
+            state = state,
+            request = request,
+            onDismiss = vm::dismissCancelRequest,
+            onConfirm = { reason -> vm.cancelRequest(request, reason) },
+        )
+    }
+    state.proofTarget?.let { request ->
+        ProofPhotoDialog(
+            state = state,
+            request = request,
+            onDismiss = vm::dismissProof,
+            onRetry = { vm.openProof(request) },
         )
     }
 }
@@ -1764,6 +2051,486 @@ private fun RefundDialog(
         },
         dismissButton = {
             SecondaryButton(text = "Back", onClick = onDismiss, enabled = !state.busy)
+        },
+    )
+}
+
+@Composable
+private fun ChannelRow(channel: PaymentRequestChannelDto) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        color = BrandWarm,
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Text(
+                listOfNotNull(channel.label.takeIf { it.isNotBlank() } ?: channel.code, channel.bankName?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = BrandText,
+            )
+            Text(channel.accountNumber, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = BrandDark)
+            channel.accountName?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = BrandMuted)
+            }
+            channel.instructions?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall, color = BrandMuted, modifier = Modifier.padding(top = 2.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = BrandMuted, modifier = Modifier.width(120.dp))
+        Text(value, style = MaterialTheme.typography.bodySmall, color = BrandText, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun GuestPaymentCard(
+    state: BillUiState,
+    order: OrderDto,
+    onSend: () -> Unit,
+    onReceive: (PaymentRequestDto) -> Unit,
+    onCancel: (PaymentRequestDto) -> Unit,
+    onViewProof: (PaymentRequestDto) -> Unit,
+    onRetry: () -> Unit,
+) {
+    val latest = state.requests.firstOrNull()
+    val openForGuest = latest?.isOpen == true
+    val active = order.status != "CANCELLED"
+    val canSend = state.canPay && active && state.dueMinor > 0 && !openForGuest
+
+    SectionCard(title = "Guest payment") {
+        when {
+            state.requestsLoading && latest == null -> LoadingState("Loading guest payment requests…")
+            latest == null -> {
+                if (state.requestsError != null) {
+                    Banner(state.requestsError, Tone(Danger100, Danger600), actionLabel = "Retry", onAction = onRetry)
+                    Spacer(Modifier.height(8.dp))
+                }
+                Text(
+                    "Send the bill to the guest's phone with your Telebirr, CBE Birr, BOA or bank account numbers. Once the money arrives, confirm it here — then the waiter photographs the guest's transaction as proof.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BrandMuted,
+                )
+            }
+            else -> {
+                val currency = latest.currency.ifBlank { state.currency }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(Money.format(latest.amountMinor, currency), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = BrandText)
+                        Text(
+                            listOfNotNull(
+                                (latest.sentAt ?: latest.createdAt)?.let { "Sent ${TimeFmt.dateTime(it)}" },
+                                latest.requestedBy?.fullName?.takeIf { it.isNotBlank() },
+                            ).joinToString(" · "),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = BrandMuted,
+                        )
+                    }
+                    StatusPill(paymentRequestStatusLabel(latest.status), paymentRequestStatusTone(latest.status))
+                }
+
+                when (latest.status) {
+                    "SENT", "PROOF_SUBMITTED" -> {
+                        Spacer(Modifier.height(10.dp))
+                        Text("Account numbers shown to the guest", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = BrandText)
+                        Spacer(Modifier.height(4.dp))
+                        latest.channels.forEach { ch -> ChannelRow(ch) }
+                        if (!latest.note.isNullOrBlank()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text("Note to guest: ${latest.note}", style = MaterialTheme.typography.bodySmall, color = BrandMuted)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        if (latest.status == "PROOF_SUBMITTED") {
+                            Banner(
+                                "The waiter photographed the guest's transaction. Check the photo and confirm the money arrived in your account.",
+                                Tone(Info100, Info600),
+                            )
+                        } else {
+                            Text(
+                                "Waiting for the guest to pay from their phone. Confirm receipt only after you can see the money in your account.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = BrandMuted,
+                            )
+                        }
+                        if (latest.hasProof) {
+                            Spacer(Modifier.height(8.dp))
+                            SecondaryButton(
+                                text = "View transaction photo",
+                                onClick = { onViewProof(latest) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        if (state.canVerify) {
+                            PrimaryButton(
+                                text = "Mark money received",
+                                onClick = { onReceive(latest) },
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = state.online && !state.busy,
+                                icon = Icons.Outlined.Payments,
+                            )
+                        } else {
+                            Text(
+                                "A cashier with payment verification rights confirms the money arrived.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = BrandMuted,
+                            )
+                        }
+                        if (state.canPay) {
+                            Spacer(Modifier.height(8.dp))
+                            SecondaryButton(
+                                text = "Cancel request",
+                                onClick = { onCancel(latest) },
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = state.online && !state.busy,
+                                contentColor = Danger600,
+                                borderColor = Danger600.copy(alpha = 0.5f),
+                            )
+                        }
+                    }
+                    "RECEIVED" -> {
+                        Spacer(Modifier.height(8.dp))
+                        val payment = latest.payment
+                        val methodLabel = payment?.let { posMethodLabel(it.methodKind, state.providers.firstOrNull { p -> p.code == it.methodKind }?.label) }
+                        Banner(
+                            "Money received" + (methodLabel?.let { " via $it" } ?: "") +
+                                (payment?.reference?.takeIf { it.isNotBlank() }?.let { " · ref $it" } ?: "") +
+                                ". Payment recorded — waiting for the waiter to photograph the guest's transaction.",
+                            Tone(Success100, Success600),
+                        )
+                        DetailLine("Marked received by", latest.receivedBy?.fullName?.takeIf { it.isNotBlank() } ?: "—")
+                        latest.receivedAt?.let { DetailLine("Received at", TimeFmt.dateTime(it)) }
+                        if (!latest.receiveNote.isNullOrBlank()) DetailLine("Note", latest.receiveNote ?: "")
+                        if (latest.hasProof) {
+                            Spacer(Modifier.height(8.dp))
+                            SecondaryButton(
+                                text = "View transaction photo",
+                                onClick = { onViewProof(latest) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    "COMPLETED" -> {
+                        Spacer(Modifier.height(8.dp))
+                        val payment = latest.payment
+                        val methodLabel = payment?.let { posMethodLabel(it.methodKind, state.providers.firstOrNull { p -> p.code == it.methodKind }?.label) }
+                        Banner(
+                            "Completed — money received" + (methodLabel?.let { " via $it" } ?: "") +
+                                (payment?.reference?.takeIf { it.isNotBlank() }?.let { " · ref $it" } ?: "") +
+                                " and the transaction photo is on file.",
+                            Tone(Success100, Success600),
+                        )
+                        if (latest.hasProof) {
+                            Spacer(Modifier.height(8.dp))
+                            SecondaryButton(
+                                text = "View transaction photo",
+                                onClick = { onViewProof(latest) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    "CANCELLED" -> {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "This request was cancelled" +
+                                (latest.cancelReason?.takeIf { it.isNotBlank() }?.let { " — $it" } ?: "") +
+                                ". Send a new one whenever the guest is ready to pay.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = BrandMuted,
+                        )
+                    }
+                    else -> {
+                        Spacer(Modifier.height(8.dp))
+                        Text(paymentRequestStatusLabel(latest.status), style = MaterialTheme.typography.bodyMedium, color = BrandMuted)
+                    }
+                }
+
+                if (state.requestsError != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Banner(state.requestsError, Tone(Warning100, Warning600), actionLabel = "Retry", onAction = onRetry)
+                }
+            }
+        }
+
+        if (canSend) {
+            Spacer(Modifier.height(10.dp))
+            PrimaryButton(
+                text = if (latest == null) "Send bill to guest" else "Send new payment request",
+                onClick = onSend,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = state.online && !state.busy,
+            )
+        }
+        if (!state.online && (canSend || openForGuest)) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "You're offline. Sending requests, confirming money and viewing photos need a live connection and are never queued.",
+                style = MaterialTheme.typography.labelSmall,
+                color = Warning600,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SendRequestDialog(
+    state: BillUiState,
+    order: OrderDto,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var note by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = { if (!state.busy) onDismiss() },
+        containerColor = SurfaceLight,
+        title = { Text("Send bill to guest", color = BrandText) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    "The guest sees this amount and your enabled Telebirr, CBE Birr, BOA or bank account numbers on their phone at the table for ${order.orderNumber.ifBlank { "this bill" }}.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = BrandMuted,
+                )
+                Spacer(Modifier.height(10.dp))
+                AmountRow("Amount requested", Money.format(state.dueMinor, state.currency), bold = true)
+                Spacer(Modifier.height(10.dp))
+                AppTextField(
+                    value = note,
+                    onValueChange = { if (it.length <= 240) note = it },
+                    label = "Note for the guest (optional)",
+                    placeholder = "e.g. Please pay before dessert",
+                    enabled = !state.busy,
+                )
+                state.actionError?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Banner(it, Tone(Danger100, Danger600))
+                }
+                if (!state.online) {
+                    Spacer(Modifier.height(8.dp))
+                    Banner("You're offline. Sending the bill to the guest needs a live connection and is never queued.", Tone(Warning100, Warning600))
+                }
+            }
+        },
+        confirmButton = {
+            PrimaryButton(
+                text = "Send to guest",
+                onClick = { onConfirm(note) },
+                loading = state.busy,
+                enabled = state.online && !state.busy && state.dueMinor > 0,
+            )
+        },
+        dismissButton = {
+            SecondaryButton(text = "Cancel", onClick = onDismiss, enabled = !state.busy)
+        },
+    )
+}
+
+@Composable
+private fun ReceiveRequestDialog(
+    state: BillUiState,
+    request: PaymentRequestDto,
+    onDismiss: () -> Unit,
+    onConfirm: (String, String, String) -> Unit,
+) {
+    var method by rememberSaveable(request.id) { mutableStateOf(request.channels.firstOrNull()?.code ?: "") }
+    var ref by rememberSaveable(request.id) { mutableStateOf("") }
+    var note by rememberSaveable(request.id) { mutableStateOf("") }
+    val currency = request.currency.ifBlank { state.currency }
+    val mismatch = state.dueMinor != request.amountMinor
+    AlertDialog(
+        onDismissRequest = { if (!state.busy) onDismiss() },
+        containerColor = SurfaceLight,
+        title = { Text("Mark money received", color = BrandText) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    "Confirm the guest's money for ${request.order?.orderNumber?.ifBlank { "this bill" } ?: "this bill"} has arrived. Only do this after you can see the money in your account — the payment is recorded and verified immediately.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = BrandMuted,
+                )
+                Spacer(Modifier.height(10.dp))
+                AmountRow("Requested amount", Money.format(request.amountMinor, currency), bold = true)
+                if (mismatch) {
+                    Spacer(Modifier.height(8.dp))
+                    Banner(
+                        "The balance due (${Money.format(state.dueMinor, state.currency)}) no longer matches this request. Send a new payment request for the current balance instead.",
+                        Tone(Warning100, Warning600),
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("Method the guest paid with", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = BrandText)
+                Spacer(Modifier.height(4.dp))
+                request.channels.forEach { ch ->
+                    val selected = ch.code == method
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 3.dp)
+                            .clickable(enabled = !state.busy) { method = ch.code },
+                        color = if (selected) BrandWarm else SurfaceLight,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, if (selected) BrandDark else OutlineLight),
+                    ) {
+                        Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(
+                                selected = selected,
+                                onClick = null,
+                                enabled = !state.busy,
+                                colors = RadioButtonDefaults.colors(selectedColor = BrandDark),
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    listOfNotNull(ch.label.ifBlank { posMethodLabel(ch.code) }, ch.bankName?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = BrandText,
+                                )
+                                Text(ch.accountNumber, style = MaterialTheme.typography.labelSmall, color = BrandMuted)
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                AppTextField(
+                    value = ref,
+                    onValueChange = { if (it.length <= 120) ref = it },
+                    label = "Transaction reference",
+                    placeholder = "e.g. Telebirr TX 1234567890",
+                    enabled = !state.busy,
+                )
+                Spacer(Modifier.height(6.dp))
+                AppTextField(
+                    value = note,
+                    onValueChange = { if (it.length <= 240) note = it },
+                    label = "Note (optional)",
+                    enabled = !state.busy,
+                )
+                state.actionError?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Banner(it, Tone(Danger100, Danger600))
+                }
+                if (!state.online) {
+                    Spacer(Modifier.height(8.dp))
+                    Banner("You're offline. Confirming money received needs a live connection and is never queued — nothing was recorded.", Tone(Warning100, Warning600))
+                }
+            }
+        },
+        confirmButton = {
+            PrimaryButton(
+                text = "Confirm money received",
+                onClick = { onConfirm(method, ref, note) },
+                loading = state.busy,
+                enabled = state.online && !state.busy && !mismatch && method.isNotBlank() && ref.trim().length >= 2,
+            )
+        },
+        dismissButton = {
+            SecondaryButton(text = "Back", onClick = onDismiss, enabled = !state.busy)
+        },
+    )
+}
+
+@Composable
+private fun CancelRequestDialog(
+    state: BillUiState,
+    request: PaymentRequestDto,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var reason by rememberSaveable(request.id) { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = { if (!state.busy) onDismiss() },
+        containerColor = SurfaceLight,
+        title = { Text("Cancel payment request", color = BrandText) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    "The guest will no longer see the account numbers for this ${Money.format(request.amountMinor, request.currency.ifBlank { state.currency })} request. You can send a new one at any time.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BrandText,
+                )
+                Spacer(Modifier.height(10.dp))
+                AppTextField(
+                    value = reason,
+                    onValueChange = { if (it.length <= 240) reason = it },
+                    label = "Reason (optional)",
+                    placeholder = "e.g. Guest is paying cash instead",
+                    enabled = !state.busy,
+                )
+                state.actionError?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Banner(it, Tone(Danger100, Danger600))
+                }
+                if (!state.online) {
+                    Spacer(Modifier.height(8.dp))
+                    Banner("You're offline. This needs a live connection and is never queued.", Tone(Warning100, Warning600))
+                }
+            }
+        },
+        confirmButton = {
+            PrimaryButton(
+                text = "Cancel request",
+                onClick = { onConfirm(reason) },
+                loading = state.busy,
+                enabled = state.online && !state.busy,
+                containerColor = Danger600,
+            )
+        },
+        dismissButton = {
+            SecondaryButton(text = "Keep request", onClick = onDismiss, enabled = !state.busy)
+        },
+    )
+}
+
+@Composable
+private fun ProofPhotoDialog(
+    state: BillUiState,
+    request: PaymentRequestDto,
+    onDismiss: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = SurfaceLight,
+        title = { Text("Transaction photo", color = BrandText) },
+        text = {
+            val proof = state.proofBitmap
+            val proofError = state.proofError
+            Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                when {
+                    state.proofLoading -> LoadingState("Loading photo…")
+                    proofError != null -> {
+                        Banner(proofError, Tone(Danger100, Danger600))
+                        Spacer(Modifier.height(8.dp))
+                        SecondaryButton(text = "Try again", onClick = onRetry)
+                    }
+                    proof != null -> {
+                        Image(
+                            bitmap = proof.asImageBitmap(),
+                            contentDescription = "Photo of the guest's transaction",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                        )
+                        Text(
+                            listOfNotNull(
+                                request.proofUploadedBy?.fullName?.takeIf { it.isNotBlank() },
+                                request.proofUploadedAt?.let { TimeFmt.dateTime(it) },
+                            ).joinToString(" · ").ifBlank { "Uploaded by the waiter" },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = BrandMuted,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                    else -> Text("No photo loaded.", style = MaterialTheme.typography.bodyMedium, color = BrandMuted)
+                }
+            }
+        },
+        confirmButton = {
+            PrimaryButton(text = "Close", onClick = onDismiss)
         },
     )
 }

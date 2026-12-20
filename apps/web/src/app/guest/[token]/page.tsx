@@ -8,6 +8,7 @@ import { BrandMark } from '@/components/Logo';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 import { ItemConfigurator, type ChosenLine, type ConfigurableItem, type LinePreview } from '@/components/ItemConfigurator';
+import { methodLabel } from '@/lib/finance';
 import { Spinner } from '@/components/ui';
 
 interface GuestContextView {
@@ -69,6 +70,8 @@ interface GuestOrder {
   servedAt: string | null;
   completedAt: string | null;
   cancelledAt: string | null;
+  estimatedPrepMinutes: number | null;
+  etaAt: string | null;
   table: { name: string; code: string } | null;
   items: Array<{
     id: string;
@@ -80,7 +83,35 @@ interface GuestOrder {
     lineTotalMinor: number;
     specialInstructions: string | null;
     status: string;
+    prepMinutes?: number | null;
   }>;
+  paymentRequests?: GuestPaymentRequest[];
+  payments?: GuestPayment[];
+}
+
+interface GuestPaymentRequest {
+  id: string;
+  amountMinor: number;
+  currency: string;
+  status: 'SENT' | 'PROOF_SUBMITTED' | 'RECEIVED' | 'COMPLETED' | 'CANCELLED';
+  channels: Array<{ code: string; label: string; accountNumber: string; accountName: string | null; bankName: string | null; instructions: string | null }>;
+  note: string | null;
+  sentAt: string;
+  receivedAt: string | null;
+  proofUploadedAt: string | null;
+  paymentId: string | null;
+}
+
+interface GuestPayment {
+  id: string;
+  methodKind: string;
+  amountMinor: number;
+  currency: string;
+  status: string;
+  reference: string;
+  providerReference: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
 }
 
 interface CartLine {
@@ -105,6 +136,83 @@ function itemPriceLabel(item: GuestItem, currency: string): string {
   const min = prices.length ? Math.min(...prices) : item.basePriceMinor;
   const hasRange = prices.length > 0 && prices.some((p) => p !== item.basePriceMinor);
   return `${hasRange ? 'from ' : ''}${formatMinor(min, currency)}`;
+}
+
+function GuestPaymentSection({ order }: { order: GuestOrder }) {
+  const requests = order.paymentRequests ?? [];
+  const req = requests.find((r) => r.status !== 'CANCELLED') ?? requests[0] ?? null;
+  const paid = (order.payments ?? []).find((p) => p.status === 'COMPLETED' || p.status === 'PARTIALLY_REFUNDED') ?? null;
+  const paidBox = paid ? (
+    <p className="mt-1 text-xs text-ink-2">
+      Paid with {methodLabel(paid.methodKind)} · ref <span className="font-mono">{paid.reference}</span>
+    </p>
+  ) : null;
+
+  if (req && (req.status === 'SENT' || req.status === 'PROOF_SUBMITTED')) {
+    return (
+      <div className="mt-4 rounded-xl border p-3.5" style={{ borderColor: 'color-mix(in srgb, var(--gold) 50%, var(--line))', background: 'color-mix(in srgb, var(--gold) 8%, var(--surface))' }}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold">Pay your bill</p>
+            <p className="mt-0.5 text-xs text-ink-2">
+              Send <span className="tabular font-bold">{formatMinor(req.amountMinor, req.currency)}</span> to any account below.
+            </p>
+          </div>
+          <span className="badge badge-gold shrink-0">Payment requested</span>
+        </div>
+        {req.channels.length > 0 ? (
+          <ul className="mt-3 space-y-2">
+            {req.channels.map((ch) => (
+              <li key={ch.code} className="rounded-lg border border-line bg-surface px-3 py-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-2">{ch.bankName ?? ch.label}</p>
+                <p className="font-mono text-base font-bold tracking-wide">{ch.accountNumber}</p>
+                <p className="text-xs text-ink-2">
+                  {ch.label}
+                  {ch.accountName ? ` · ${ch.accountName}` : ''}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-xs text-ink-2">Please ask your waiter for the account number to pay.</p>
+        )}
+        {req.note && <p className="mt-2 text-xs italic text-ink-2">“{req.note}”</p>}
+        <p className="mt-3 text-xs text-ink-2">{req.channels[0]?.instructions ?? 'Pay the exact amount, then show your confirmation to the waiter.'}</p>
+        {req.status === 'PROOF_SUBMITTED' && (
+          <p className="mt-2 text-xs font-semibold" style={{ color: 'var(--success)' }}>
+            Your payment photo was sent to the cashier — confirmation is on its way.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (req && (req.status === 'RECEIVED' || req.status === 'COMPLETED')) {
+    return (
+      <div className="mt-4 rounded-xl border px-3.5 py-3" style={{ borderColor: 'color-mix(in srgb, var(--success) 40%, transparent)', background: 'color-mix(in srgb, var(--success) 9%, transparent)' }}>
+        <p className="text-sm font-bold" style={{ color: 'var(--success)' }}>
+          Payment received — thank you!
+        </p>
+        <p className="mt-0.5 text-xs text-ink-2">
+          {formatMinor(req.amountMinor, req.currency)} paid{req.status === 'RECEIVED' ? ' · your waiter is sharing the transaction photo with the cashier' : ''}.
+        </p>
+        {paidBox}
+      </div>
+    );
+  }
+
+  if (paid) {
+    return (
+      <div className="mt-4 rounded-xl border border-line bg-surface-2/50 px-3.5 py-3">
+        <p className="text-sm font-bold" style={{ color: 'var(--success)' }}>
+          Paid — thank you!
+        </p>
+        {paidBox}
+      </div>
+    );
+  }
+
+  return <p className="mt-2 text-[11px] text-ink-2">Payment is handled by your waiter at the table. The cashier will send the bill with the account numbers here.</p>;
 }
 
 export default function GuestMenuPage() {
@@ -444,6 +552,11 @@ export default function GuestMenuPage() {
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <h3 className="font-bold">{item.name}</h3>
+                                {item.prepMinutes ? (
+                                  <span className="badge badge-neutral" title={`Preparation time: about ${item.prepMinutes} minutes`}>
+                                    ⏱ {item.prepMinutes} min
+                                  </span>
+                                ) : null}
                                 {!item.isAvailable && <span className="badge badge-danger">Sold out</span>}
                               </div>
                               {item.description && <p className="mt-0.5 text-sm text-ink-2">{item.description}</p>}
@@ -525,6 +638,37 @@ export default function GuestMenuPage() {
                       This order was cancelled. Please speak to a member of staff if you have questions.
                     </p>
                   ) : (
+                    <>
+                      {(() => {
+                        let title: string | null = null;
+                        let body = '';
+                        if (order.status === 'READY') {
+                          title = 'Your food is ready';
+                          body = 'It is on its way to your table.';
+                        } else if (order.status === 'SERVED') {
+                          title = 'Served — enjoy your meal';
+                          body = 'When you are finished, your cashier will bring the bill here.';
+                        } else if (order.estimatedPrepMinutes) {
+                          const eta = order.etaAt ? new Date(order.etaAt) : null;
+                          title = `About ${order.estimatedPrepMinutes} min`;
+                          body = `Estimated ready${eta ? ` by ${eta.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''} — our chefs are on it.`;
+                        } else if (order.status === 'PENDING' || order.status === 'CONFIRMED') {
+                          title = 'Order received';
+                          body = 'The kitchen is starting on your order.';
+                        }
+                        if (!title) return null;
+                        return (
+                          <div className="mt-3 flex items-center gap-3 rounded-xl border border-line bg-surface-2/60 px-3.5 py-3" role="status">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base" style={{ background: 'color-mix(in srgb, var(--gold) 24%, transparent)' }} aria-hidden>
+                              ⏱
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-sm font-bold">{title}</p>
+                              <p className="text-xs text-ink-2">{body}</p>
+                            </div>
+                          </div>
+                        );
+                      })()}
                     <ol className="mt-4 space-y-0" aria-label="Order progress">
                       {STEPS.map((s, i) => {
                         const done = stepIndex >= i;
@@ -553,6 +697,7 @@ export default function GuestMenuPage() {
                         );
                       })}
                     </ol>
+                    </>
                   )}
                   {activeOrderId && (
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-2">
@@ -602,7 +747,7 @@ export default function GuestMenuPage() {
                       <dd className="tabular">{formatMinor(order.totalMinor, order.currency)}</dd>
                     </div>
                   </dl>
-                  <p className="mt-2 text-[11px] text-ink-2">Payment is handled by your waiter at the table.</p>
+                  <GuestPaymentSection order={order} />
                 </div>
 
                 {order.status === 'COMPLETED' && (

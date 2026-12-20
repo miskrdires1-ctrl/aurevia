@@ -38,6 +38,27 @@ export interface PaymentAdapter {
 
 const ok: Availability = { available: true, reason: null };
 
+/**
+ * Manual account-number method: the guest pays into the business's Telebirr / CBE Birr / BOA / bank account,
+ * then a cashier confirms the received transaction reference (payments:verify). No webhook required.
+ */
+function manualAccountAdapter(code: PaymentMethod, label: string, kind: PaymentAdapter['kind'], description: string, pendingHint: string): PaymentAdapter {
+  return {
+    code,
+    label,
+    kind,
+    mode: 'MANUAL',
+    description,
+    pendingHint,
+    availability(rt) {
+      if (rt && rt.hasRow && !rt.isEnabled) {
+        return { available: false, reason: `${label} has been disabled for this business.` };
+      }
+      return ok;
+    },
+  };
+}
+
 function externalAdapter(code: PaymentMethod, label: string, kind: PaymentAdapter['kind'], description: string, pendingHint: string): PaymentAdapter {
   return {
     code,
@@ -71,31 +92,33 @@ export const PAYMENT_ADAPTERS: readonly PaymentAdapter[] = [
       return ok;
     },
   },
-  {
-    code: 'BANK_TRANSFER',
-    label: 'Bank transfer',
-    kind: 'BANK',
-    mode: 'MANUAL',
-    description: 'Customer transfers to the business bank account. The payment stays pending until a verifier confirms the transfer reference.',
-    pendingHint: 'Record the bank slip reference, then verify the transfer against the bank statement before it counts as collected.',
-    availability(rt) {
-      if (rt && rt.hasRow && !rt.isEnabled) return { available: false, reason: 'Bank transfer has been disabled for this business.' };
-      return ok;
-    },
-  },
-  externalAdapter(
+  manualAccountAdapter(
+    'BANK_TRANSFER',
+    'Bank transfer',
+    'BANK',
+    'Customer transfers to the business bank account. The payment stays pending until a verifier confirms the transfer reference.',
+    'Record the bank slip reference, then verify the transfer against the bank statement before it counts as collected.',
+  ),
+  manualAccountAdapter(
     'TELEBIRR',
     'Telebirr',
     'MOBILE_MONEY',
-    'Ethio Telecom mobile money. Stays pending until the Telebirr webhook with a valid signature confirms the transaction.',
-    'Waiting for Telebirr to confirm this payment. The bill is settled only after the verified provider webhook arrives.',
+    'Ethio Telecom mobile money paid to the business Telebirr account number. A cashier confirms it once the transaction reference is checked (or when a signed provider webhook arrives).',
+    'Waiting for the cashier to confirm the Telebirr transaction reference. The bill is settled only after confirmation.',
   ),
-  externalAdapter(
+  manualAccountAdapter(
     'CBE_BIRR',
     'CBE Birr',
     'MOBILE_MONEY',
-    'Commercial Bank of Ethiopia mobile money. Stays pending until the CBE Birr webhook with a valid signature confirms the transaction.',
-    'Waiting for CBE Birr to confirm this payment. The bill is settled only after the verified provider webhook arrives.',
+    'Commercial Bank of Ethiopia mobile money paid to the business CBE Birr account number. A cashier confirms it once the transaction reference is checked (or when a signed provider webhook arrives).',
+    'Waiting for the cashier to confirm the CBE Birr transaction reference. The bill is settled only after confirmation.',
+  ),
+  manualAccountAdapter(
+    'BOA',
+    'Bank of Abyssinia (BOA)',
+    'BANK',
+    'Bank of Abyssinia account transfer paid to the business BOA account number. A cashier confirms it once the transaction reference is checked.',
+    'Waiting for the cashier to confirm the BOA transaction reference. The bill is settled only after confirmation.',
   ),
   externalAdapter(
     'CARD',

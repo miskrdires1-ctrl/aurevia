@@ -1,5 +1,10 @@
 package com.aurevia.app.ui.orders
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -29,13 +35,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -48,7 +58,9 @@ import com.aurevia.app.data.local.PendingActionEntity
 import com.aurevia.app.data.queue.PendingKind
 import com.aurevia.app.data.queue.PendingQueue
 import com.aurevia.app.data.remote.OrderDto
+import com.aurevia.app.data.remote.PaymentRequestDto
 import com.aurevia.app.data.repository.OrdersRepository
+import com.aurevia.app.data.repository.PaymentsRepository
 import com.aurevia.app.data.session.SessionManager
 import com.aurevia.app.data.session.SessionState
 import com.aurevia.app.domain.OrderAction
@@ -67,6 +79,8 @@ import com.aurevia.app.ui.components.SectionCard
 import com.aurevia.app.ui.components.StatusPill
 import com.aurevia.app.ui.components.Tone
 import com.aurevia.app.ui.components.orderStatusTone
+import com.aurevia.app.ui.components.paymentRequestStatusLabel
+import com.aurevia.app.ui.components.paymentRequestStatusTone
 import com.aurevia.app.ui.components.ticketStatusTone
 import com.aurevia.app.ui.theme.Amber100
 import com.aurevia.app.ui.theme.Amber600
@@ -86,12 +100,18 @@ import com.aurevia.app.ui.theme.Warning100
 import com.aurevia.app.ui.theme.Warning600
 import com.aurevia.app.util.TimeFmt
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.File
+import kotlin.math.roundToInt
 import javax.inject.Inject
 
 data class OrderDetailUiState(
@@ -110,6 +130,10 @@ data class OrderDetailUiState(
     val canPay: Boolean = false,
     val showCancelDialog: Boolean = false,
     val branchName: String = "",
+    // Guest payment requests: the waiter sees when the cashier marks the guest's money received, then photographs the transaction.
+    val requests: List<PaymentRequestDto> = emptyList(),
+    val proofBusy: Boolean = false,
+    val proofError: String? = null,
 )
 
 @HiltViewModel
@@ -118,6 +142,7 @@ class OrderDetailViewModel @Inject constructor(
     private val session: SessionManager,
     private val repo: OrdersRepository,
     private val queue: PendingQueue,
+    private val paymentsRepo: PaymentsRepository,
     network: NetworkMonitor,
 ) : ViewModel() {
     private val orderId: String = savedStateHandle.get<String>("orderId") ?: ""
@@ -143,10 +168,19 @@ class OrderDetailViewModel @Inject constructor(
                         _state.update { it.copy(message = "Synced ${report.synced} queued change${if (report.synced == 1) "" else "s"}.") }
                     }
                     load(silent = true)
+                    loadRequests()
                 }
             }
         }
         load()
+        loadRequests()
+        viewModelScope.launch {
+            while (isActive) {
+                delay(8_000)
+                val s = _state.value
+                if (s.online && s.order != null) loadRequests()
+            }
+        }
     }
 
     private fun applyPermissions() {
@@ -197,10 +231,66 @@ class OrderDetailViewModel @Inject constructor(
         }
     }
 
-    fun refresh() = load(silent = true)
-    fun dismissError() = _state.update { it.copy(actionError = null) }
+    fun refresh() {
+        load(silent = true)
+        loadRequests()
+    }
+    fun dismissError() = _state.update { it.copy(actionError = null, proofError = null) }
     fun consumeMessage() = _state.update { it.copy(message = null) }
     fun dismissCancelDialog() = _state.update { it.copy(showCancelDialog = false) }
+
+    /** Live only: guest payment requests are financial context and are never cached or queued. */
+    fun loadRequests() {
+        if (orderId.isBlank() || !_state.value.online) return
+        viewModelScope.launch {
+            paymentsRepo.loadPaymentRequests(orderId).onSuccess { rows ->
+                _state.update { it.copy(requests = rows) }
+            }
+        }
+    }
+
+    fun reportProofError(message: String) = _state.update { it.copy(proofError = message) }
+    fun dismissProofError() = _state.update { it.copy(proofError = null) }
+
+    /** Waiter uploads the photo of the guest's transaction; the server stores it and completes the request. */
+    fun uploadProof(requestId: String, imageBase64: String) {
+        val s = _state.value
+        if (s.proofBusy) return
+        if (!s.online) {
+            _state.update { it.copy(proofError = "You're offline. Sending the transaction photo needs a live connection and is never queued.") }
+            return
+        }
+        if (!s.canUpdate) {
+            _state.update { it.copy(proofError = "Your role can't send transaction photos.") }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(proofBusy = true, proofError = null) }
+            paymentsRepo.uploadPaymentProof(requestId, orderId, imageBase64, "image/jpeg", null).fold(
+                onSuccess = { updated ->
+                    _state.update {
+                        it.copy(
+                            proofBusy = false,
+                            message = if (updated.status == "COMPLETED") "Photo sent — payment request completed." else "Photo sent to the cashier.",
+                        )
+                    }
+                    loadRequests()
+                    load(silent = true)
+                },
+                onFailure = { err ->
+                    val ex = err as? ApiException
+                    _state.update {
+                        it.copy(
+                            proofBusy = false,
+                            online = if (ex?.kind?.isConnectivity == true) false else it.online,
+                            proofError = ex?.message ?: "Couldn't send the photo.",
+                        )
+                    }
+                    loadRequests()
+                },
+            )
+        }
+    }
 
     fun perform(action: OrderAction) {
         val current = _state.value.order ?: return
@@ -361,6 +451,18 @@ fun OrderDetailScreen(
                             state = state,
                             onAction = vm::perform,
                         )
+                    }
+
+                    state.requests.firstOrNull()?.let { request ->
+                        item(key = "guest-payment") {
+                            GuestPaymentRequestCard(
+                                request = request,
+                                state = state,
+                                onUploadProof = vm::uploadProof,
+                                onProofError = vm::reportProofError,
+                                onDismissProofError = vm::dismissProofError,
+                            )
+                        }
                     }
 
                     if (state.canPay) {
@@ -689,3 +791,151 @@ private fun OrderActionsCard(order: OrderDto, state: OrderDetailUiState, onActio
         }
     }
 }
+
+/**
+ * Shows the latest guest payment request on the order. When the cashier marks the guest's money
+ * received, the waiter photographs the guest's transaction (camera app via FileProvider) and the
+ * photo is sent to the cashier as proof. Live only — the photo is never queued offline.
+ */
+@Composable
+private fun GuestPaymentRequestCard(
+    request: PaymentRequestDto,
+    state: OrderDetailUiState,
+    onUploadProof: (String, String) -> Unit,
+    onProofError: (String) -> Unit,
+    onDismissProofError: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pendingFile by remember { mutableStateOf<File?>(null) }
+    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val file = pendingFile
+        pendingFile = null
+        if (ok && file != null && file.exists()) {
+            scope.launch {
+                val base64 = withContext(Dispatchers.IO) { encodeProofPhoto(file) }
+                file.delete()
+                if (base64 == null) onProofError("Couldn't read the photo — take it again.") else onUploadProof(request.id, base64)
+            }
+        } else {
+            file?.delete()
+        }
+    }
+    val currency = request.currency.ifBlank { state.order?.currency ?: "ETB" }
+    val canTakePhoto = request.status == "RECEIVED" || request.status == "PROOF_SUBMITTED"
+
+    SectionCard(title = "Guest payment") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(Money.format(request.amountMinor, currency), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = BrandText)
+                Text(
+                    "Requested ${TimeFmt.dateTime(request.sentAt ?: request.createdAt)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = BrandMuted,
+                )
+            }
+            StatusPill(paymentRequestStatusLabel(request.status), paymentRequestStatusTone(request.status))
+        }
+        Spacer(Modifier.height(8.dp))
+        when (request.status) {
+            "SENT" -> Text(
+                "The cashier sent the bill to the guest's phone. Waiting for the guest to pay — nothing to photograph yet.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = BrandMuted,
+            )
+            "RECEIVED" -> {
+                val ref = request.payment?.reference?.takeIf { it.isNotBlank() }
+                Text(
+                    "Money received" + (ref?.let { " · ref $it" } ?: "") +
+                        ". Photograph the guest's transaction (their phone or receipt) and send it to the cashier as proof.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BrandText,
+                )
+            }
+            "PROOF_SUBMITTED" -> Banner(
+                "Photo sent — waiting for the cashier to confirm the money arrived.",
+                Tone(Success100, Success600),
+            )
+            "COMPLETED" -> Banner(
+                "Completed — money received and the transaction photo is on file.",
+                Tone(Success100, Success600),
+            )
+            "CANCELLED" -> Text(
+                "This payment request was cancelled" + (request.cancelReason?.takeIf { it.isNotBlank() }?.let { " — $it" } ?: "") + ".",
+                style = MaterialTheme.typography.bodyMedium,
+                color = BrandMuted,
+            )
+            else -> Text(paymentRequestStatusLabel(request.status), style = MaterialTheme.typography.bodyMedium, color = BrandMuted)
+        }
+
+        if (canTakePhoto) {
+            Spacer(Modifier.height(10.dp))
+            if (state.canUpdate) {
+                PrimaryButton(
+                    text = if (request.status == "RECEIVED") "Photograph transaction" else "Retake photo",
+                    onClick = {
+                        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+                        val file = File(dir, "proof-${request.id.take(8)}-${System.currentTimeMillis()}.jpg")
+                        pendingFile = file
+                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+                        runCatching { takePicture.launch(uri) }.onFailure {
+                            pendingFile = null
+                            file.delete()
+                            onProofError("No camera app is available on this device.")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = state.online && !state.proofBusy,
+                    loading = state.proofBusy,
+                    icon = Icons.Outlined.PhotoCamera,
+                )
+                Text(
+                    if (!state.online) "You're offline. Sending the photo needs a live connection and is never queued."
+                    else "The photo is stored on the server, visible only to staff, and completes the payment request once the money is marked received.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (!state.online) Warning600 else BrandMuted,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            } else {
+                Text(
+                    "A waiter or cashier photographs the guest's transaction to finish this request.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = BrandMuted,
+                )
+            }
+        }
+
+        state.proofError?.let { err ->
+            Spacer(Modifier.height(8.dp))
+            Banner(
+                text = err,
+                tone = Tone(Danger100, Danger600),
+                actionLabel = "Dismiss",
+                onAction = onDismissProofError,
+            )
+        }
+    }
+}
+
+/** Camera photos are large; downscale to max 1280 px and compress to JPEG so the upload stays fast. */
+private fun encodeProofPhoto(file: File): String? = runCatching {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.absolutePath, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1280) sample *= 2
+    val decoded = BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+    val longest = maxOf(decoded.width, decoded.height)
+    val scale = if (longest > 1280) 1280f / longest else 1f
+    val scaled = if (scale < 1f) {
+        Bitmap.createScaledBitmap(decoded, (decoded.width * scale).roundToInt().coerceAtLeast(1), (decoded.height * scale).roundToInt().coerceAtLeast(1), true)
+    } else {
+        decoded
+    }
+    val out = ByteArrayOutputStream()
+    scaled.compress(Bitmap.CompressFormat.JPEG, 72, out)
+    if (scaled !== decoded) scaled.recycle()
+    decoded.recycle()
+    val bytes = out.toByteArray()
+    if (bytes.size < 64) null else Base64.encodeToString(bytes, Base64.NO_WRAP)
+}.getOrNull()

@@ -12,6 +12,7 @@ async function createHandler(): Promise<NodeHandler> {
   const app = await NestFactory.create(AppModule, {
     cors: false,
     rawBody: true,
+    bodyParser: false,
     logger: ['error', 'warn'],
   });
   configureApp(app);

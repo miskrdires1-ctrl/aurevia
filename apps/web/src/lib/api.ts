@@ -87,3 +87,13 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   const text = await res.text();
   return (text ? JSON.parse(text) : undefined) as T;
 }
+
+/** Fetch a binary, cookie-authenticated resource (e.g. a guest payment proof photo). */
+export async function apiBlob(path: string): Promise<Blob> {
+  const url = `${API_URL}${path}`;
+  const doFetch = () => fetch(url, { credentials: 'include', headers: { 'x-requested-with': 'aurevia-web' } });
+  let res = await doFetch();
+  if (res.status === 401 && (await refreshSession())) res = await doFetch();
+  if (!res.ok) throw new ApiError(res.status, res.statusText || 'Request failed');
+  return res.blob();
+}

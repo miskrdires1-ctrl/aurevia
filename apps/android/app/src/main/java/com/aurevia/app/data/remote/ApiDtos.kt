@@ -750,6 +750,92 @@ data class ReceiptRefundSnapshot(
     val processedBy: String? = null,
 )
 
+// ── Guest payment requests ───────────────────────────────────────────────────
+
+@Serializable
+data class PaymentRequestChannelDto(
+    val code: String = "",
+    val label: String = "",
+    val accountNumber: String = "",
+    val accountName: String? = null,
+    val bankName: String? = null,
+    val instructions: String? = null,
+)
+
+@Serializable
+data class PaymentRequestProofDocDto(
+    val id: String = "",
+    val fileName: String = "",
+    val mimeType: String = "",
+    val sizeBytes: Long = 0,
+    val checksum: String? = null,
+    val createdAt: String? = null,
+)
+
+@Serializable
+data class PaymentRequestOrderDto(
+    val id: String = "",
+    val orderNumber: String = "",
+    val status: String = "",
+    val branchId: String = "",
+    val tableId: String? = null,
+    val totalMinor: Long = 0,
+    val paidMinor: Long = 0,
+    val currency: String = "ETB",
+    val table: TableRefDto? = null,
+)
+
+/**
+ * The cashier sends the bill to the guest's phone with the business's Telebirr / CBE Birr / BOA / bank
+ * account numbers; the guest pays; the cashier marks the money received; the waiter photographs the
+ * guest's transaction as proof.
+ */
+@Serializable
+data class PaymentRequestDto(
+    val id: String,
+    val branchId: String = "",
+    val orderId: String = "",
+    val amountMinor: Long = 0,
+    val currency: String = "ETB",
+    val status: String = "SENT",
+    val channels: List<PaymentRequestChannelDto> = emptyList(),
+    val note: String? = null,
+    val sentAt: String? = null,
+    val paymentId: String? = null,
+    val receivedAt: String? = null,
+    val receiveNote: String? = null,
+    val proofUploadedAt: String? = null,
+    val proofNote: String? = null,
+    val cancelledAt: String? = null,
+    val cancelReason: String? = null,
+    val hasProof: Boolean = false,
+    val proofUrl: String? = null,
+    val requestedBy: PersonDto? = null,
+    val receivedBy: PersonDto? = null,
+    val proofUploadedBy: PersonDto? = null,
+    val payment: PaymentDto? = null,
+    val proofDocument: PaymentRequestProofDocDto? = null,
+    val order: PaymentRequestOrderDto? = null,
+    val createdAt: String? = null,
+    val updatedAt: String? = null,
+) {
+    val isOpen: Boolean get() = status == "SENT" || status == "PROOF_SUBMITTED"
+    val channelCodes: List<String> get() = channels.map { it.code }
+}
+
+@Serializable
+data class PaymentRequestsPageDto(
+    val total: Int = 0,
+    val page: Int = 1,
+    val pageSize: Int = 10,
+    val rows: List<PaymentRequestDto> = emptyList(),
+)
+
+@Serializable data class CreateGuestPaymentRequest(val orderId: String, val note: String? = null)
+@Serializable data class ReceiveGuestPaymentRequest(val methodKind: String, val transactionRef: String, val note: String? = null)
+@Serializable data class UploadGuestPaymentProofRequest(val imageBase64: String, val mimeType: String, val note: String? = null)
+@Serializable data class CancelGuestPaymentRequest(val reason: String? = null)
+
 @Serializable
 data class ReceiptBusinessSnapshot(
     val name: String = "",

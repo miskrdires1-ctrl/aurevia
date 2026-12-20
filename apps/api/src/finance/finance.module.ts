@@ -5,6 +5,9 @@ import { FinanceController } from './finance.controller';
 import { LedgerService } from './ledger.service';
 import { PaymentsController } from './payments.controller';
 import { PaymentsService } from './payments.service';
+import { PaymentRequestsController } from './payment-requests.controller';
+import { PaymentRequestsService } from './payment-requests.service';
+import { KpiService } from './kpi.service';
 import { PosController } from './pos.controller';
 import { PosService } from './pos.service';
 import { ProvidersService } from './providers.service';
@@ -18,6 +21,7 @@ import { ReportsService } from './reports.service';
   controllers: [
     PosController,
     PaymentsController,
+    PaymentRequestsController,
     ReceiptsController,
     RefundsController,
     ExpensesController,
@@ -28,11 +32,13 @@ import { ReportsService } from './reports.service';
     ReceiptsService,
     ProvidersService,
     PaymentsService,
+    PaymentRequestsService,
     RefundsService,
     PosService,
     ExpensesService,
     ReportsService,
+    KpiService,
   ],
-  exports: [LedgerService, PaymentsService, ReportsService, PosService],
+  exports: [LedgerService, PaymentsService, PaymentRequestsService, ReportsService, PosService],
 })
 export class FinanceModule {}

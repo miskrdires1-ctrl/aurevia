@@ -10,14 +10,18 @@ import com.aurevia.app.data.remote.AppJson
 import com.aurevia.app.data.remote.ApplyDiscountRequest
 import com.aurevia.app.data.remote.BillExtrasDto
 import com.aurevia.app.data.remote.BillsPageDto
+import com.aurevia.app.data.remote.CancelGuestPaymentRequest
 import com.aurevia.app.data.remote.CancelPaymentRequest
 import com.aurevia.app.data.remote.CloseShiftRequest
+import com.aurevia.app.data.remote.CreateGuestPaymentRequest
 import com.aurevia.app.data.remote.CreatePaymentRequest
 import com.aurevia.app.data.remote.CreateRefundRequest
 import com.aurevia.app.data.remote.OpenShiftRequest
 import com.aurevia.app.data.remote.OrderDto
 import com.aurevia.app.data.remote.PaymentDto
+import com.aurevia.app.data.remote.PaymentRequestDto
 import com.aurevia.app.data.remote.ProviderDto
+import com.aurevia.app.data.remote.ReceiveGuestPaymentRequest
 import com.aurevia.app.data.remote.ReceiptDto
 import com.aurevia.app.data.remote.RefundDto
 import com.aurevia.app.data.remote.RegisterDto
@@ -25,6 +29,7 @@ import com.aurevia.app.data.remote.ShiftDto
 import com.aurevia.app.data.remote.SplitBillRequest
 import com.aurevia.app.data.remote.SplitBillResponse
 import com.aurevia.app.data.remote.SplitItemRequest
+import com.aurevia.app.data.remote.UploadGuestPaymentProofRequest
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import javax.inject.Inject
@@ -168,6 +173,51 @@ class PaymentsRepository @Inject constructor(
         result.onSuccess { invalidateFinancialCaches(orderId) }
         return result
     }
+
+    // ── Guest payment requests (live only — never cached, never queued) ──────
+
+    suspend fun loadPaymentRequests(orderId: String): Result<List<PaymentRequestDto>> =
+        apiCall { apiProvider.api().paymentRequests(orderId, pageSize = 10).rows }
+
+    /** Sends the bill with the enabled Telebirr / CBE Birr / BOA / bank accounts to the guest's phone. */
+    suspend fun sendPaymentRequest(orderId: String, note: String?): Result<PaymentRequestDto> {
+        val result = apiCall { apiProvider.api().sendPaymentRequest(CreateGuestPaymentRequest(orderId, note?.trim()?.ifBlank { null })) }
+        result.onSuccess { invalidateFinancialCaches(orderId) }
+        return result
+    }
+
+    /** Cashier confirms the guest's money arrived; the server records and verifies the payment. */
+    suspend fun receivePaymentRequest(
+        requestId: String,
+        orderId: String,
+        methodKind: String,
+        transactionRef: String,
+        note: String?,
+    ): Result<PaymentRequestDto> {
+        val result = apiCall {
+            apiProvider.api().receivePaymentRequest(requestId, ReceiveGuestPaymentRequest(methodKind, transactionRef.trim(), note?.trim()?.ifBlank { null }))
+        }
+        result.onSuccess { invalidateFinancialCaches(orderId) }
+        return result
+    }
+
+    suspend fun cancelPaymentRequest(requestId: String, orderId: String, reason: String?): Result<PaymentRequestDto> {
+        val result = apiCall { apiProvider.api().cancelGuestPaymentRequest(requestId, CancelGuestPaymentRequest(reason?.trim()?.ifBlank { null })) }
+        result.onSuccess { invalidateFinancialCaches(orderId) }
+        return result
+    }
+
+    /** Waiter uploads the photo of the guest's transaction as base64 JPEG/PNG/WebP. */
+    suspend fun uploadPaymentProof(requestId: String, orderId: String, imageBase64: String, mimeType: String, note: String?): Result<PaymentRequestDto> {
+        val result = apiCall {
+            apiProvider.api().uploadPaymentProof(requestId, UploadGuestPaymentProofRequest(imageBase64, mimeType, note?.trim()?.ifBlank { null }))
+        }
+        result.onSuccess { invalidateFinancialCaches(orderId) }
+        return result
+    }
+
+    suspend fun loadPaymentProof(requestId: String): Result<ByteArray> =
+        apiCall { apiProvider.api().paymentProof(requestId).use { it.bytes() } }
 
     private suspend fun invalidateFinancialCaches(orderId: String) {
         runCatching {

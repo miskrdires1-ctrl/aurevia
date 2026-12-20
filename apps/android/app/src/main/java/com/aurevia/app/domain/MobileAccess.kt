@@ -16,6 +16,7 @@ object Perms {
     const val POS_REFUND = "pos:refund"
     const val PAYMENTS_READ = "payments:read"
     const val PAYMENTS_CREATE = "payments:create"
+    const val PAYMENTS_VERIFY = "payments:verify"
     const val PUBLIC_ORDERING = "public:ordering" // not a server permission; never granted
 }
 
@@ -45,8 +46,9 @@ object MobileAccessPolicy {
         "BUSINESS_OWNER", "GENERAL_MANAGER", "HOTEL_MANAGER", "RESTAURANT_MANAGER", "PLATFORM_SUPER_ADMIN",
     )
     private val BACK_OFFICE_ROLES = setOf("ACCOUNTANT", "INVENTORY_MANAGER", "GUEST")
+    // payments:verify is deliberately NOT here: cashiers confirm guest payments (Telebirr / BOA / CBE) from the APK.
     private val MANAGEMENT_PERMS = setOf(
-        "pos:refund", "finance:refund", "finance:manage", "payments:verify", "payments:manage",
+        "pos:refund", "finance:refund", "finance:manage", "payments:manage",
         "users:manage", "users:assign_role", "roles:manage", "settings:update", "branches:delete",
         "branches:manage", "subscription:manage", "audit:read",
     )
