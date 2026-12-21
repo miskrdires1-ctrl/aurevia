@@ -17,9 +17,9 @@ Brand assets (gold emblem extracted from the provided logo, lockups and icons) a
 
 ## Live demo
 
-**https://vat-concerts-streets-fields.trycloudflare.com** — a public preview of AUREVIA MANAGE (web console + API) served through a Cloudflare Quick Tunnel from the development machine. The preview is temporary: the address changes if the tunnel process restarts. The Next.js console proxies `/api/v1` to the NestJS API on the same origin, so sign-in cookies stay first-party.
+**https://porcelain-demands-oem-wholesale.trycloudflare.com** — a public preview of AUREVIA MANAGE (web console + API) served through a Cloudflare Quick Tunnel from the development machine. The preview is temporary: the address changes if the tunnel process restarts. The Next.js console proxies `/api/v1` to the NestJS API on the same origin, so sign-in cookies stay first-party.
 
-- Guest QR example (VIP Lounge 1, Bole Main): **https://vat-concerts-streets-fields.trycloudflare.com/guest/aAC71aGPM2a5hXLgB9foF178m61Ps3SP**
+- Guest QR example (VIP Lounge 1, Bole Main): **https://porcelain-demands-oem-wholesale.trycloudflare.com/guest/aAC71aGPM2a5hXLgB9foF178m61Ps3SP**
 
 - Sign in with the demo owner **owner@demo.aurevia.app** / **AureviaDemo#2026** (or the *Use demo owner account* button on `/login`). Staff accounts `waiter@`, `kitchen@`, `cashier@`, `frontdesk@`, `gm@`, `finance@demo.aurevia.app` share the same password; the platform-admin password is rotated in hosted demos.
 - For a permanent `*.vercel.app` deployment (Next.js console + serverless NestJS API + Neon PostgreSQL), see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The repository ships `vercel.json`, `api/index.js` and `apps/api/src/serverless.ts` for it.
