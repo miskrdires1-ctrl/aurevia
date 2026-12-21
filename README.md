@@ -10,17 +10,30 @@ The product is delivered in four surfaces that share one design language (dark `
 | --- | --- | --- |
 | **AUREVIA MANAGE** | `apps/web` (Next.js 15) | Responsive dashboard for owners, managers and platform admins |
 | **AUREVIA API** | `apps/api` (NestJS 11 + Prisma + PostgreSQL) | Multi-tenant backend, source of truth for all data, permissions and money |
-| **AUREVIA MOBILE** | `apps/android` (Kotlin, Compose, Room) | Offline-first staff app; debug APK at `dist/AUREVIA-Mobile-v1.0-debug.apk` |
-| **AUREVIA GUEST** | `apps/web/src/app/guest/[token]` | Tokenised web ordering experience opened from a table QR code: menu, premium item configurator, cart, live order tracking, waiter / bill requests and feedback |
+| **AUREVIA MOBILE** | `apps/android` (Kotlin, Compose, Room) | Offline-first staff app for waiters, kitchen, cashiers and reception; debug APK at `dist/AUREVIA-Mobile-v1.1-debug.apk` ([release](https://github.com/miskrdires1-ctrl/aurevia/releases/tag/v1.1.0)) |
+| **AUREVIA GUEST** | `apps/web/src/app/guest/[token]` | Tokenised web ordering experience opened from a table QR code: menu with per-item prep minutes, configurator, cart, live order tracking with ETA, payment instructions with the business's Telebirr / CBE Birr / BOA / bank account numbers, waiter / bill requests and feedback |
 
 Brand assets (gold emblem extracted from the provided logo, lockups and icons) are in `branding/`.
 
 ## Live demo
 
-**https://control-pierre-pursuit-invest.trycloudflare.com** — a public preview of AUREVIA MANAGE (web console + API) served through a Cloudflare Quick Tunnel from the development machine. The preview is temporary: the address changes if the tunnel process restarts. The Next.js console proxies `/api/v1` to the NestJS API on the same origin, so sign-in cookies stay first-party.
+**https://vat-concerts-streets-fields.trycloudflare.com** — a public preview of AUREVIA MANAGE (web console + API) served through a Cloudflare Quick Tunnel from the development machine. The preview is temporary: the address changes if the tunnel process restarts. The Next.js console proxies `/api/v1` to the NestJS API on the same origin, so sign-in cookies stay first-party.
+
+- Guest QR example (VIP Lounge 1, Bole Main): **https://vat-concerts-streets-fields.trycloudflare.com/guest/aAC71aGPM2a5hXLgB9foF178m61Ps3SP**
 
 - Sign in with the demo owner **owner@demo.aurevia.app** / **AureviaDemo#2026** (or the *Use demo owner account* button on `/login`). Staff accounts `waiter@`, `kitchen@`, `cashier@`, `frontdesk@`, `gm@`, `finance@demo.aurevia.app` share the same password; the platform-admin password is rotated in hosted demos.
 - For a permanent `*.vercel.app` deployment (Next.js console + serverless NestJS API + Neon PostgreSQL), see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The repository ships `vercel.json`, `api/index.js` and `apps/api/src/serverless.ts` for it.
+
+## End-to-end service flow (QR → kitchen → waiter → cashier → proof → KPI)
+
+1. **Guest scans the table QR** — the menu shows every dish with its preparation time in minutes; the guest adds items to a cart (tax computed by the server), places the order and immediately sees the live status timeline and ETA ("About 15 min · Estimated ready by …").
+2. **Order goes straight to kitchen and waiter** — guest orders are auto-confirmed and a kitchen ticket is created automatically. The kitchen advances it Queued → Preparing → Ready (the guest's page updates live); the waiter delivers and marks the order Served.
+3. **Cashier sends the bill to the guest** — from POS the cashier sends a payment request; the guest's phone shows "Pay your bill" with the amount and the configured account numbers (Telebirr, CBE Birr, Bank of Abyssinia, CBE bank transfer), editable under Finance → Payment methods.
+4. **Cashier marks the money received** — this records a real verified payment (method + transaction reference, idempotency key `payreq-<id>`), issues a receipt, settles the bill and completes the order. A second receive is rejected (409).
+5. **Waiter photographs the transaction** — in the Android app the waiter takes a photo of the guest's confirmation SMS/transaction; it is downscaled, JPEG-compressed and uploaded as the payment request's proof document (server checks the image magic bytes and size). The cashier sees the photo on the bill in POS and can enlarge it; the photo is served `no-store` with auth.
+6. **KPIs (`/app/kpi`)** — owner/manager dashboard: order timings (acknowledge, kitchen prep, serve, dining, total), kitchen on-time %, guest QR share, payment requests sent/received, **proof coverage %** and awaiting-proof count, average time to receive and to proof per cashier, collections by method (labelled money collected — not profit), waiter stats and guest feedback with ratings and comments. The **owner sees every branch** and an owner-only branch comparison; a **manager is scoped to their own branch**.
+7. **Roles** — owners, managers, finance and inventory use the web console; waiter, kitchen, cashier and front-desk use the Android APK (floor-staff accounts signing in on the web are shown "Use the AUREVIA mobile app").
+8. **Guest feedback** — after paying, the guest can rate the visit (1–5 stars) and leave a comment; it appears under the KPIs for the branch.
 
 ## Repository layout
 
@@ -158,7 +171,9 @@ See [docs/DECISIONS.md](docs/DECISIONS.md) for the ADRs and [docs/ARCHITECTURE.m
 
 - Debug APK: `dist/AUREVIA-Mobile-v1.1-debug.apk` (also `apps/android/app/build/outputs/apk/debug/app-debug.apk`)
 - Build/test: `./gradlew :app:testDebugUnitTest :app:assembleDebug` from `apps/android` (JDK 17+, Android SDK 36)
-- Demo logins: `waiter@`, `kitchen@`, `cashier@`, `frontdesk@demo.aurevia.app`; `owner@`, `gm@`, `finance@demo.aurevia.app` show the web-console gate. The server address defaults to `http://10.0.2.2:4000` (emulator) and is editable on the sign-in screen.
+- Demo logins: `waiter@`, `kitchen@`, `cashier@`, `frontdesk@demo.aurevia.app`; `owner@`, `gm@`, `finance@demo.aurevia.app` show the web-console gate.
+- Cashier bill screen and waiter order detail include the **guest payment** card: send the bill with account numbers, mark money received, cancel, view the waiter's transaction photo (8 s polling). The waiter card takes the photo with the device camera (`ActivityResultContracts.TakePicture` + FileProvider) and uploads it as base64 JPEG. These financial actions are live-only (never queued offline).
+- 67 JVM unit tests; release APK: https://github.com/miskrdires1-ctrl/aurevia/releases/download/v1.1.0/AUREVIA-Mobile-v1.1-debug.apk The server address defaults to `http://10.0.2.2:4000` (emulator) and is editable on the sign-in screen.
 - See [docs/ANDROID.md](docs/ANDROID.md) for the role gate, screens, offline rules, test inventory and live-API verification.
 - **Not yet verified on a device/emulator** (none available in the build environment): verified by compilation, JVM unit tests against recorded live API payloads and read-only live API checks, not by on-device UI interaction.
 
